@@ -1,0 +1,14 @@
+HAVA PİYANOSU
+Eşik ve kural
+Dikey yazı: EŞİK VE KURAL
+
+Hub bilgileri
+- Her tuşun hizasında bir mesafe sensörü vardır.
+- Sensör, dönen sinyali santimetreye çevirir.
+- Eşik, davranışı değiştiren sınırdır.
+- Mesafe eşikten küçükse nota çalar.
+- Aynı mesafe her zaman aynı notayı üretir.
+- Düzen kural tabanlıdır, yapay zekâ kullanmaz.
+- Ekran dokunmatik değildir.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.

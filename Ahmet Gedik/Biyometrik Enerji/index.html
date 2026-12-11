@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biyometrik Enerji · Bilfen</title>
+<style>
+:root{
+  --k:1; --zemin:#2a0c12; --yazi:#fff5f5; --soluk:#f0c9c9; --vurgu:#ffd0c2; --vurgu2:#c2414a;
+  --cizgi:#7f2a34; --uyari:#f2b84b; --r:calc(16px * var(--k));
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi)}
+body{overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.ust{display:flex;align-items:center;gap:calc(10px * var(--k));padding:calc(10px * var(--k)) calc(14px * var(--k));background:#4a121c;border-bottom:2px solid var(--vurgu2)}
+.marka{font-weight:800;letter-spacing:.12em;background:#9f1239;border-radius:8px;padding:6px 10px;font-size:calc(12px * var(--k))}
+h1{margin:0;font-size:calc(24px * var(--k))}
+h1 span{color:var(--vurgu);font-weight:600}
+.bos{flex:1}
+.rozet{border:1px solid var(--cizgi);border-radius:999px;padding:6px 12px;color:var(--soluk)}
+.rozet.canli{color:#ffe4e6;border-color:#fb7185}
+.btn{background:#6b1824;border:1px solid #be3a48;border-radius:12px;padding:9px 14px;font-weight:700}
+.btn.ana{background:linear-gradient(180deg,#ffe4e6,#fb7185);color:#3f0a12;border-color:#fff1f2}
+.sahne{display:grid;grid-template-columns:1fr 1fr;gap:calc(12px * var(--k));padding:calc(12px * var(--k));min-height:0}
+.kart{background:#4a121c;border:1px solid var(--cizgi);border-radius:var(--r);min-height:0;position:relative;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.bilgi{position:absolute;left:12px;right:12px;bottom:12px;background:#2a0c12cc;border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px}
+.bilgi b{font-size:calc(28px * var(--k))}
+.olculer{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.olcu{background:#2a0c12cc;border:1px solid var(--cizgi);border-radius:12px;padding:8px}
+.olcu small{display:block;color:var(--soluk);font-size:calc(12px * var(--k))}
+.olcu b{font-size:calc(20px * var(--k))}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 12px}
+.olcu-alt{background:#4a121c;border:1px solid var(--cizgi);border-radius:12px;padding:8px 12px;color:var(--soluk)}
+input[type=range]{width:100%;accent-color:#fb7185}
+video,#piksel{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.perde{position:fixed;inset:0;background:#1a060acc;display:flex;align-items:center;justify-content:center;z-index:20}
+.perde.gizli{display:none}
+.kutu{width:min(740px,92vw);background:#4a121c;border:1px solid #fecdd366;border-radius:18px;padding:20px}
+.kutu li,.kutu p{color:var(--soluk);line-height:1.4}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="ust">
+    <div class="marka">BİLFEN</div>
+    <h1>Biyometrik Enerji <span>Görünmeyen ışınım</span></h1>
+    <div class="bos"></div>
+    <div class="rozet" id="durum">Hazır</div>
+    <button class="btn" id="yonergeBtn" type="button">Yönerge</button>
+    <button class="btn" id="demoBtn" type="button">Demo</button>
+    <button class="btn ana" id="baslat" type="button">Başlat</button>
+  </header>
+  <main class="sahne">
+    <section class="kart">
+      <canvas id="sensor"></canvas>
+      <div class="bilgi"><small>IR okuma · kimlik yok</small><br><b id="irYazi">0</b></div>
+    </section>
+    <section class="kart">
+      <div class="olculer">
+        <div class="olcu"><small>Eşik</small><b id="esikYazi">55</b></div>
+        <div class="olcu"><small>Dijital tepki</small><b id="tepki">Kapalı</b></div>
+        <div class="olcu"><small>Üretilen enerji</small><b>0 W</b></div>
+      </div>
+      <canvas id="tepkiCiz"></canvas>
+    </section>
+  </main>
+  <footer class="alt">
+    <div class="olcu-alt">
+      Eşik
+      <input id="esik" type="range" min="20" max="80" value="55" aria-label="Eşik">
+      <div>Sayı eşiğe gelince ekrandaki tepki açılır. Algılamak, enerji üretmek değildir.</div>
+    </div>
+    <div class="olcu-alt" id="not">Yüz okunmaz. Görüntü kaydedilmez. Sensör ısıyı sayıya çevirir.</div>
+  </footer>
+</div>
+<video id="video" playsinline muted></video>
+<canvas id="piksel" width="32" height="24"></canvas>
+<div class="perde gizli" id="yonerge">
+  <div class="kutu">
+    <h2>Ekran yönergesi</h2>
+    <ol>
+      <li>Başlat. Deney kısa sürer, sonra sıfırlanır.</li>
+      <li>Elini sensöre dokundurma. Demo eli yaklaşır ya da kameranın önünde elini tut.</li>
+      <li>Kızılötesi okumayı sayı olarak izle. Ekranda fotoğraf yoktur.</li>
+      <li>Okuma eşiği geçince dijital ışık yanar.</li>
+      <li>Üretilen enerji 0 W kalır. Sensör algılar, elektrik üretmez.</li>
+    </ol>
+    <button class="btn ana" id="yonergeKapat" type="button">Kapat</button>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const sensor = $("sensor");
+const tepkiC = $("tepkiCiz");
+const sctx = sensor.getContext("2d");
+const tctx = tepkiC.getContext("2d");
+const pctx = $("piksel").getContext("2d", {willReadFrequently:true});
+let acik = false;
+let bitis = 0;
+let canli = false;
+let esik = 55;
+let ir = 0;
+let videoHazir = false;
+
+function olcek(){
+  const k = Math.max(0.62, Math.min(innerWidth / 1500, innerHeight / 860));
+  document.documentElement.style.setProperty("--k", k.toFixed(3));
+  boyut(sensor); boyut(tepkiC);
+}
+function boyut(c){
+  const r = c.getBoundingClientRect();
+  const d = Math.min(devicePixelRatio || 1, 2);
+  c.width = Math.max(2, Math.round(r.width * d));
+  c.height = Math.max(2, Math.round(r.height * d));
+}
+function kameradan(){
+  const video = $("video");
+  if (!canli || video.readyState < 2) return null;
+  pctx.drawImage(video, 0, 0, 32, 24);
+  const px = pctx.getImageData(0, 0, 32, 24).data;
+  let sicak = 0, n = 0;
+  for (let i = 0; i < px.length; i += 4){
+    const r = px[i], g = px[i + 1], b = px[i + 2];
+    const ten = r > 70 && r > g && r > b && g > 30;
+    if (ten){ sicak += r - b; n++; }
+  }
+  if (!n) return 8;
+  return Math.max(0, Math.min(100, (sicak / n) * 1.15));
+}
+function demoDeger(t){
+  const dalga = (Math.sin(t / 900) + 1) / 2;
+  return 12 + dalga * 78;
+}
+function cizSensor(deger){
+  const w = sensor.width, h = sensor.height;
+  sctx.clearRect(0, 0, w, h);
+  sctx.fillStyle = "#3f0a12";
+  sctx.fillRect(0, 0, w, h);
+  const yakin = Math.max(0, Math.min(1, deger / 100));
+  const cx = w * 0.5, cy = h * (0.7 - yakin * 0.22);
+  const rx = w * (0.12 + yakin * 0.08), ry = h * (0.16 + yakin * 0.1);
+  const g = sctx.createRadialGradient(cx, cy, 8, cx, cy, rx * 1.6);
+  g.addColorStop(0, `rgba(255,${Math.round(180 * yakin)},40,0.95)`);
+  g.addColorStop(0.45, `rgba(180,20,40,${0.35 + yakin * 0.5})`);
+  g.addColorStop(1, "rgba(63,10,18,0)");
+  sctx.fillStyle = g;
+  sctx.beginPath();
+  sctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  sctx.fill();
+  sctx.fillStyle = `rgba(40,80,180,${0.25 + (1 - yakin) * 0.35})`;
+  sctx.fillRect(0, 0, w, h * 0.08);
+  sctx.strokeStyle = "#fecdd3";
+  sctx.lineWidth = 3;
+  sctx.strokeRect(w * 0.18, h * 0.16, w * 0.64, h * 0.62);
+  sctx.fillStyle = "#fff5f5";
+  sctx.font = `${Math.round(w * 0.04)}px Segoe UI`;
+  sctx.fillText("Sensör alanı · yüz aranmaz", w * 0.2, h * 0.12);
+}
+function cizTepki(acikMi){
+  const w = tepkiC.width, h = tepkiC.height;
+  tctx.clearRect(0, 0, w, h);
+  const g = tctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.45);
+  g.addColorStop(0, acikMi ? "#fff1c2" : "#3f0a12");
+  g.addColorStop(1, "#2a0c12");
+  tctx.fillStyle = g;
+  tctx.fillRect(0, 0, w, h);
+  const t = performance.now() / 300;
+  for (let i = 0; i < 4; i++){
+    tctx.beginPath();
+    tctx.strokeStyle = acikMi ? `rgba(255,220,140,${0.85 - i * 0.18})` : "rgba(255,255,255,0.08)";
+    tctx.lineWidth = 4;
+    const r = 30 + i * 28 + (acikMi ? (Math.sin(t + i) + 1) * 8 : 0);
+    tctx.arc(w / 2, h * 0.58, r, 0, Math.PI * 2);
+    tctx.stroke();
+  }
+  tctx.fillStyle = acikMi ? "#3f0a12" : "#f8d0d0";
+  tctx.font = `700 ${Math.round(w * 0.05)}px Segoe UI`;
+  tctx.textAlign = "center";
+  tctx.fillText(acikMi ? "Dijital tepki açık" : "Eşik bekleniyor", w / 2, h * 0.58);
+  tctx.font = `${Math.round(w * 0.03)}px Segoe UI`;
+  tctx.fillText("Bu bir ışık tepkisidir, üretilen enerji değildir.", w / 2, h * 0.7);
+  tctx.textAlign = "left";
+}
+function sifirla(yazi){
+  acik = false;
+  ir = 0;
+  $("durum").textContent = yazi || "Hazır";
+  $("durum").className = "rozet";
+  $("baslat").textContent = "Başlat";
+}
+function kare(t){
+  if (acik && t > bitis) sifirla("Süre doldu · sıfırlandı");
+  const hedef = !acik ? 0 : (kameradan() ?? demoDeger(t));
+  ir += (hedef - ir) * 0.12;
+  const acikMi = acik && ir >= esik;
+  $("irYazi").textContent = ir.toFixed(0);
+  $("tepki").textContent = acikMi ? "Açık" : "Kapalı";
+  $("esikYazi").textContent = String(esik);
+  $("not").textContent = acik
+    ? (canli ? "Kamera yalnızca bu karedeki ısı farkını sayar. Kare saklanmaz, yüz modeli çalışmaz." : "Demo el yaklaşıp uzaklaşıyor. Sayı eşiği geçince tepki oluşur.")
+    : "Başlat. Yüz okunmaz. Görüntü kaydedilmez.";
+  cizSensor(acik ? ir : 0);
+  cizTepki(acikMi);
+  requestAnimationFrame(kare);
+}
+$("baslat").onclick = async () => {
+  if (acik){ sifirla("Sıfırlandı"); return; }
+  acik = true;
+  bitis = performance.now() + 75000;
+  $("baslat").textContent = "Sıfırla";
+  $("durum").textContent = "Demo sensör";
+  $("durum").className = "rozet canli";
+  try {
+    const akis = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:320}, height:{ideal:240}}, audio:false});
+    $("video").srcObject = akis;
+    await $("video").play();
+    canli = true;
+    videoHazir = true;
+    $("durum").textContent = "Sensör açık · kayıt yok";
+  } catch (hata) {
+    canli = false;
+    $("durum").textContent = "Demo · kamera yok";
+  }
+};
+$("demoBtn").onclick = () => {
+  canli = false;
+  if ($("video").srcObject){
+    $("video").srcObject.getTracks().forEach((t) => t.stop());
+    $("video").srcObject = null;
+  }
+  if (acik) $("durum").textContent = "Demo sensör";
+};
+$("esik").oninput = () => { esik = Number($("esik").value); };
+$("yonergeBtn").onclick = () => $("yonerge").classList.remove("gizli");
+$("yonergeKapat").onclick = () => $("yonerge").classList.add("gizli");
+addEventListener("resize", olcek);
+olcek();
+requestAnimationFrame(kare);
+</script>
+</body>
+</html>

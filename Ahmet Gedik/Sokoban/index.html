@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sokoban · Bilfen</title>
+<style>
+:root{
+  --k:1; --zemin:#161022; --yazi:#f7f3ff; --soluk:#cbbbe8; --vurgu:#d2b6ff; --vurgu2:#7c4dcc;
+  --cizgi:#4c3578; --uyari:#f2b84b; --hata:#f0a0a0; --r:calc(16px * var(--k));
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi)}
+body{overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr}
+.ust{display:flex;align-items:center;gap:calc(10px * var(--k));padding:calc(8px * var(--k)) calc(14px * var(--k));background:#241536;border-bottom:2px solid var(--vurgu2)}
+.marka{font-weight:800;letter-spacing:.12em;font-size:calc(12px * var(--k));background:#5b32a8;border-radius:8px;padding:6px 10px}
+h1{margin:0;font-size:calc(24px * var(--k))}
+h1 span{color:var(--vurgu);font-weight:600}
+.bos{flex:1}
+.rozet{border:1px solid var(--cizgi);border-radius:999px;padding:5px 10px;color:var(--soluk);font-size:calc(14px * var(--k))}
+.rozet.canli{color:#f3e8ff;border-color:#c4b5fd}
+.rozet.uyari{color:var(--uyari)}
+.btn{background:#321c52;border:1px solid #7c5cb5;border-radius:10px;padding:8px 12px;font-weight:700}
+.btn.ana{background:linear-gradient(180deg,#eadcff,#8b5cf6);color:#1e1033;border-color:#f5f3ff}
+.btn.secili{outline:2px solid var(--vurgu)}
+.btn.kucuk{padding:6px 8px;font-size:calc(13px * var(--k))}
+.sahne{display:grid;grid-template-columns:.92fr 1.08fr;gap:calc(10px * var(--k));padding:calc(10px * var(--k));min-height:0}
+.kart{background:#241536;border:1px solid var(--cizgi);border-radius:var(--r);min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.govde{padding:calc(8px * var(--k));display:flex;flex-direction:column;gap:calc(6px * var(--k));min-height:0;overflow:auto}
+.el-satir{display:grid;grid-template-columns:140px 1fr;gap:8px;min-height:140px}
+canvas#harita{width:140px;height:140px;background:#120c1e;border-radius:12px}
+.siniflar,.pozlar,.paket{display:flex;flex-wrap:wrap;gap:6px}
+.cubuklar{display:grid;gap:4px}
+.satir{display:grid;grid-template-columns:4.6em 1fr auto;gap:6px;align-items:center;font-size:calc(13px * var(--k))}
+.cubuk{height:8px;background:#120c1e;border-radius:99px;overflow:hidden}
+.cubuk i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c4dcc,#e9d5ff)}
+.not{color:var(--soluk);font-size:calc(13px * var(--k));line-height:1.35}
+.uyari{color:var(--uyari)}
+#tahta{flex:1;width:100%;min-height:0}
+.ust-oyun{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 0}
+video{position:absolute;width:1px;height:1px;opacity:0}
+.perde{position:fixed;inset:0;background:#0b0614cc;display:flex;align-items:center;justify-content:center;z-index:20}
+.perde.gizli{display:none}
+.kutu{width:min(740px,92vw);background:#241536;border:1px solid #d2b6ff66;border-radius:18px;padding:20px}
+.kutu li,.kutu p{color:var(--soluk);line-height:1.4}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="ust">
+    <div class="marka">BİLFEN</div>
+    <h1>Sokoban <span>Örnekten öğrenir</span></h1>
+    <div class="bos"></div>
+    <div class="rozet" id="durum">Demo el</div>
+    <button class="btn" id="yonergeBtn" type="button">Yönerge</button>
+    <button class="btn" id="kameraBtn" type="button">Kamerayı aç</button>
+    <button class="btn" id="yeni" type="button">Yeni oyuncu</button>
+  </header>
+  <main class="sahne">
+    <section class="kart">
+      <div class="govde">
+        <div class="el-satir">
+          <canvas id="harita" width="280" height="280"></canvas>
+          <div>
+            <div class="not">Öğretilecek hareket</div>
+            <div class="siniflar" id="siniflar"></div>
+            <div class="not" style="margin-top:6px">Demo hareketi · kamera açıksa elin geçerli olur</div>
+            <div class="pozlar" id="pozlar"></div>
+          </div>
+        </div>
+        <button class="btn ana" id="kaydet" type="button">Kaydet · basılı tut</button>
+        <div class="cubuklar" id="cubuklar"></div>
+        <div class="not" id="sayilar"></div>
+        <div class="paket">
+          <button class="btn kucuk" id="cesitli" type="button">Çeşitli örnek yükle</button>
+          <button class="btn kucuk" id="dar" type="button">Tek tip veri yükle</button>
+          <button class="btn kucuk" id="temiz" type="button">Örnekleri sil</button>
+        </div>
+        <div class="not uyari" id="uyari">Her hareket için birkaç örnek gerekir. Güven skoru kanıt değildir.</div>
+      </div>
+    </section>
+    <section class="kart">
+      <div class="ust-oyun">
+        <strong id="oyunDurum">Model hazır olunca hareket kutuyu iter.</strong>
+        <button class="btn kucuk" id="yeniden" type="button">Tahtayı yenile</button>
+      </div>
+      <canvas id="tahta"></canvas>
+    </section>
+  </main>
+</div>
+<video id="video" playsinline muted></video>
+<div class="perde gizli" id="yonerge">
+  <div class="kutu">
+    <h2>Ekran yönergesi</h2>
+    <ol>
+      <li>Yukarı, aşağı, sağ, sol ve dur için birer el hareketi seç.</li>
+      <li>Demo hareketini ya da kameradaki elini göster. Kaydet düğmesini basılı tut.</li>
+      <li>Her sınıf için en az üç örnek biriksin. Güven çubuklarına bak.</li>
+      <li>Aynı hareketi göster. Model hangi sınıfı seçerse oyuncu o yöne gider.</li>
+      <li>Kutuları hedeflere it. Kutuyu köşeye sıkıştırma.</li>
+      <li>Tek tip veri ile çeşitli veriyi karşılaştır. Yeni oyuncu her şeyi siler.</li>
+    </ol>
+    <p>Görüntü kaydedilmez. Model yalnızca sayısal el örneklerini tutar.</p>
+    <button class="btn ana" id="yonergeKapat" type="button">Kapat</button>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const SINIF = ["yukari","asagi","sol","sag","dur"];
+const SINIF_AD = {yukari:"Yukarı", asagi:"Aşağı", sol:"Sol", sag:"Sağ", dur:"Dur"};
+const POZ = ["acik","yumruk","isaret","sola","saga"];
+const POZ_AD = {acik:"Açık el", yumruk:"Yumruk", isaret:"İşaret", sola:"Sola eğik", saga:"Sağa eğik"};
+const PARMAK = [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+const BAG = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const HARITA = [
+  "########",
+  "#..    #",
+  "#  $$  #",
+  "#  @   #",
+  "#      #",
+  "########"
+];
+let duvar = [], hedef = [], kutular = [], oyuncu = {x:2,y:3};
+let secili = "yukari";
+let poz = "acik";
+let ornekler = [];
+let canli = false;
+let eller = null;
+let canliEl = null;
+let gonderiyor = false;
+let kayit = false;
+let sonOrnek = 0;
+let sonHamle = 0;
+let karar = {ad:"—", guven:0};
+let mesaj = "";
+
+function olcek(){
+  const k = Math.max(0.62, Math.min(innerWidth / 1500, innerHeight / 860));
+  document.documentElement.style.setProperty("--k", k.toFixed(3));
+  const t = $("tahta");
+  const r = t.getBoundingClientRect();
+  const d = Math.min(devicePixelRatio || 1, 2);
+  t.width = Math.max(2, Math.round(r.width * d));
+  t.height = Math.max(2, Math.round(r.height * d));
+}
+function tahtaKur(){
+  duvar = []; hedef = []; kutular = [];
+  HARITA.forEach((satir, y) => [...satir].forEach((ch, x) => {
+    if (ch === "#") duvar.push(x + "," + y);
+    if (ch === "." || ch === "*") hedef.push(x + "," + y);
+    if (ch === "$" || ch === "*") kutular.push({x, y});
+    if (ch === "@") oyuncu = {x, y};
+  }));
+  mesaj = "";
+}
+function hucre(x, y){ return duvar.includes(x + "," + y); }
+function kutuIndex(x, y){ return kutular.findIndex((k) => k.x === x && k.y === y); }
+function hamle(yon){
+  const v = {yukari:[0,-1], asagi:[0,1], sol:[-1,0], sag:[1,0]}[yon];
+  if (!v) return;
+  const nx = oyuncu.x + v[0], ny = oyuncu.y + v[1];
+  if (hucre(nx, ny)) return;
+  const ki = kutuIndex(nx, ny);
+  if (ki >= 0){
+    const kx = nx + v[0], ky = ny + v[1];
+    if (hucre(kx, ky) || kutuIndex(kx, ky) >= 0){
+      mesaj = "Kutu ilerlemiyor. Köşeye sıkışırsa tur biter.";
+      return;
+    }
+    kutular[ki] = {x:kx, y:ky};
+  }
+  oyuncu = {x:nx, y:ny};
+  const sikisan = kutular.some((k) => !hedef.includes(k.x + "," + k.y) && kose(k));
+  if (sikisan) mesaj = "Kutu köşeye sıkıştı. Tahtayı yenile.";
+  if (kutular.every((k) => hedef.includes(k.x + "," + k.y))) mesaj = "Hedefler doldu. Modeli bir arkadaşa dene.";
+}
+function kose(k){
+  const sol = hucre(k.x - 1, k.y), sag = hucre(k.x + 1, k.y);
+  const ust = hucre(k.x, k.y - 1), alt = hucre(k.x, k.y + 1);
+  return (sol || sag) && (ust || alt);
+}
+function sentetik(k){
+  const n = Array.from({length:21}, () => ({x:0.5, y:0.62}));
+  n[0] = {x:0.5, y:0.78};
+  const taban = [
+    {x:0.34, y:0.64, yon:-2.55},
+    {x:0.40, y:0.52, yon:-1.78},
+    {x:0.50, y:0.50, yon:-1.57},
+    {x:0.60, y:0.52, yon:-1.38},
+    {x:0.68, y:0.56, yon:-1.2}
+  ];
+  const boy = [0.075, 0.062, 0.048];
+  PARMAK.forEach((p, pi) => {
+    let x = taban[pi].x, y = taban[pi].y, yon = taban[pi].yon;
+    const bend = k[pi] * 1.25;
+    const ek = [bend * 0.35, bend, bend * 0.85];
+    n[p[0]] = {x, y};
+    for (let i = 0; i < 3; i++){
+      yon += ek[i];
+      x += Math.cos(yon) * boy[i];
+      y += Math.sin(yon) * boy[i];
+      n[p[i + 1]] = {x, y};
+    }
+  });
+  return n;
+}
+function dondur(n, aci){
+  const w = n[0];
+  const c = Math.cos(aci), s = Math.sin(aci);
+  return n.map((p) => {
+    const x = p.x - w.x, y = p.y - w.y;
+    return {x:w.x + x * c - y * s, y:w.y + x * s + y * c};
+  });
+}
+function poseNokta(ad){
+  const acik = sentetik([0.05,0.05,0.05,0.05,0.06]);
+  const yumruk = sentetik([0.78,0.96,0.98,0.96,0.9]);
+  const isaret = sentetik([0.72,0.06,0.94,0.94,0.9]);
+  if (ad === "acik") return acik;
+  if (ad === "yumruk") return yumruk;
+  if (ad === "isaret") return isaret;
+  if (ad === "sola") return dondur(isaret, 1.15);
+  return dondur(isaret, -1.15);
+}
+function ozellik(n){
+  const w = n[0];
+  const olcek = Math.hypot(n[9].x - w.x, n[9].y - w.y) || 0.2;
+  const v = [];
+  n.forEach((p) => { v.push((p.x - w.x) / olcek, (p.y - w.y) / olcek); });
+  return v;
+}
+function titret(v){
+  return v.map((x) => x + (Math.random() - 0.5) * 0.05);
+}
+function ekle(sinif, v){ ornekler.push({sinif, v}); }
+function yukleCesitli(){
+  ornekler = [];
+  const es = {yukari:"isaret", asagi:"yumruk", sol:"sola", sag:"saga", dur:"acik"};
+  SINIF.forEach((s) => {
+    for (let i = 0; i < 6; i++) ekle(s, titret(ozellik(poseNokta(es[s]))));
+  });
+}
+function yukleDar(){
+  ornekler = [];
+  const v = ozellik(poseNokta("acik"));
+  SINIF.forEach((s) => { for (let i = 0; i < 6; i++) ekle(s, titret(v)); });
+}
+function knn(v){
+  if (!ornekler.length) return {ad:"—", guven:0, dagilim:{}};
+  const sirali = ornekler.map((o) => {
+    let t = 0;
+    for (let i = 0; i < v.length; i++){ const d = v[i] - o.v[i]; t += d * d; }
+    return {sinif:o.sinif, d:Math.sqrt(t)};
+  }).sort((a, b) => a.d - b.d);
+  const k = Math.min(5, sirali.length);
+  const oy = {};
+  SINIF.forEach((s) => { oy[s] = 0; });
+  for (let i = 0; i < k; i++) oy[sirali[i].sinif] += 1 / (sirali[i].d + 0.08);
+  const toplam = Object.values(oy).reduce((a, b) => a + b, 0) || 1;
+  let ad = "dur", en = -1;
+  SINIF.forEach((s) => { if (oy[s] > en){ en = oy[s]; ad = s; } });
+  const dagilim = {};
+  SINIF.forEach((s) => { dagilim[s] = Math.round(oy[s] / toplam * 100); });
+  return {ad, guven:dagilim[ad], dagilim};
+}
+function simdikiEl(){
+  if (canli && canliEl) return canliEl;
+  return poseNokta(poz);
+}
+function cizEl(n){
+  const c = $("harita");
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#1a1030";
+  ctx.fillRect(0, 0, w, h);
+  const X = (p) => (1 - p.x) * w;
+  const Y = (p) => p.y * h;
+  ctx.strokeStyle = "#e9d5ff";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  BAG.forEach(([a, b]) => { ctx.moveTo(X(n[a]), Y(n[a])); ctx.lineTo(X(n[b]), Y(n[b])); });
+  ctx.stroke();
+  n.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.fillStyle = i === 8 ? "#fde68a" : "#fff";
+    ctx.arc(X(p), Y(p), i % 4 === 0 ? 5 : 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+function cizTahta(){
+  const c = $("tahta");
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#1a1030";
+  ctx.fillRect(0, 0, w, h);
+  const cols = HARITA[0].length, rows = HARITA.length;
+  const t = Math.min((w * 0.86) / cols, (h * 0.86) / rows);
+  const x0 = (w - t * cols) / 2, y0 = (h - t * rows) / 2;
+  for (let y = 0; y < rows; y++){
+    for (let x = 0; x < cols; x++){
+      const px = x0 + x * t, py = y0 + y * t;
+      ctx.fillStyle = hucre(x, y) ? "#3b2760" : "#6ee7b7";
+      ctx.fillRect(px + 2, py + 2, t - 4, t - 4);
+      if (hedef.includes(x + "," + y)){
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(px + t / 2, py + t / 2, t * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  kutular.forEach((k) => {
+    const px = x0 + k.x * t, py = y0 + k.y * t;
+    ctx.fillStyle = hedef.includes(k.x + "," + k.y) ? "#f59e0b" : "#b45309";
+    ctx.fillRect(px + t * 0.18, py + t * 0.18, t * 0.64, t * 0.64);
+  });
+  const px = x0 + oyuncu.x * t, py = y0 + oyuncu.y * t;
+  ctx.fillStyle = "#2563eb";
+  ctx.beginPath();
+  ctx.arc(px + t / 2, py + t * 0.42, t * 0.16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(px + t * 0.36, py + t * 0.52, t * 0.28, t * 0.28);
+}
+function arayuz(){
+  const say = {};
+  SINIF.forEach((s) => { say[s] = ornekler.filter((o) => o.sinif === s).length; });
+  $("cubuklar").innerHTML = SINIF.map((s) => {
+    const yuzde = karar.dagilim ? (karar.dagilim[s] || 0) : 0;
+    return `<div class="satir"><span>${SINIF_AD[s]}</span><div class="cubuk"><i style="width:${yuzde}%"></i></div><b>%${yuzde} · ${say[s]}</b></div>`;
+  }).join("");
+  const az = SINIF.filter((s) => s !== "dur" && say[s] < 3);
+  $("sayilar").textContent = `Toplam örnek ${ornekler.length}. ` + (az.length ? "Az örnek: " + az.map((s) => SINIF_AD[s]).join(", ") + ". Az ve tek tip veri yanlılık yaratır." : "Her yönde en az üç örnek var. Yine de güven skoru kanıt değildir.");
+  $("oyunDurum").textContent = mesaj || (karar.ad === "—" ? "Henüz örnek yok." : `Model: ${SINIF_AD[karar.ad] || karar.ad} · güven %${karar.guven}`);
+  $("siniflar").querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.s === secili));
+  $("pozlar").querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.p === poz));
+}
+function dongu(t){
+  const n = simdikiEl();
+  cizEl(n);
+  const v = ozellik(n);
+  karar = knn(v);
+  if (kayit && t - sonOrnek > 180){
+    ekle(secili, titret(v));
+    sonOrnek = t;
+    $("uyari").textContent = SINIF_AD[secili] + " için örnek eklendi. Toplam " + ornekler.length + ".";
+  }
+  const say = ornekler.filter((o) => o.sinif === karar.ad).length;
+  if (!kayit && karar.ad !== "dur" && karar.ad !== "—" && karar.guven >= 55 && say >= 3 && t - sonHamle > 650){
+    hamle(karar.ad);
+    sonHamle = t;
+  }
+  cizTahta();
+  arayuz();
+  requestAnimationFrame(dongu);
+}
+function dugmeler(kapsayici, liste, adlar, alan, sec){
+  kapsayici.innerHTML = liste.map((id) => `<button class="btn kucuk" type="button" data-${alan}="${id}">${adlar[id]}</button>`).join("");
+  kapsayici.onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    sec(b.dataset[alan]);
+  };
+}
+dugmeler($("siniflar"), SINIF, SINIF_AD, "s", (v) => { secili = v; });
+dugmeler($("pozlar"), POZ, POZ_AD, "p", (v) => { poz = v; });
+$("kaydet").onpointerdown = (e) => { kayit = true; e.currentTarget.setPointerCapture(e.pointerId); };
+$("kaydet").onpointerup = () => { kayit = false; };
+$("kaydet").onpointerleave = () => { kayit = false; };
+$("cesitli").onclick = () => { yukleCesitli(); $("uyari").textContent = "Çeşitli örnekler yüklendi. Farklı hareketler ayrışabilir."; };
+$("dar").onclick = () => { yukleDar(); $("uyari").textContent = "Tek tip veri: bütün sınıflar aynı açık ele benziyor. Güven yüksek görünse de hareketi ayırt edemez."; };
+$("temiz").onclick = () => { ornekler = []; $("uyari").textContent = "Örnekler silindi."; };
+$("yeni").onclick = () => { ornekler = []; tahtaKur(); $("uyari").textContent = "Yeni oyuncu. Model ve örnekler silindi."; $("durum").textContent = canli ? "Kamera açık" : "Demo el"; };
+$("yeniden").onclick = () => { tahtaKur(); };
+function yukle(src){
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+$("kameraBtn").onclick = async () => {
+  $("durum").textContent = "Kamera açılıyor";
+  try {
+    const akis = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:960}, height:{ideal:540}}, audio:false});
+    $("video").srcObject = akis;
+    await $("video").play();
+    if (!window.Hands) await yukle("https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js");
+    eller = new Hands({locateFile:(d) => "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/" + d});
+    eller.setOptions({maxNumHands:1, modelComplexity:1, minDetectionConfidence:0.7, minTrackingConfidence:0.6});
+    eller.onResults((s) => { canliEl = s.multiHandLandmarks && s.multiHandLandmarks[0] || null; });
+    canli = true;
+    $("durum").textContent = "Kamera açık";
+    $("durum").className = "rozet canli";
+    const d = async () => {
+      if (!canli) return;
+      const video = $("video");
+      if (!gonderiyor && video.readyState >= 2){
+        gonderiyor = true;
+        try { await eller.send({image:video}); }
+        finally { gonderiyor = false; }
+      }
+      requestAnimationFrame(d);
+    };
+    d();
+  } catch (hata) {
+    canli = false;
+    $("durum").textContent = "Demo el · kamera yok";
+    $("durum").className = "rozet uyari";
+  }
+};
+$("yonergeBtn").onclick = () => $("yonerge").classList.remove("gizli");
+$("yonergeKapat").onclick = () => $("yonerge").classList.add("gizli");
+addEventListener("resize", olcek);
+tahtaKur();
+olcek();
+requestAnimationFrame(dongu);
+</script>
+</body>
+</html>

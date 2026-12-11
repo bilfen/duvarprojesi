@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tasarım Çemberi · Bilfen</title>
+<style>
+:root{
+  --k:1; --zemin:#1a0c14; --yazi:#fff7f5; --soluk:#f3c9c4; --vurgu:#fecaca; --vurgu2:#e11d48;
+  --cizgi:#9f1239; --r:calc(14px * var(--k));
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi)}
+body{overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr}
+.ust{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#3f0a18;border-bottom:2px solid var(--vurgu2)}
+.marka{font-weight:800;letter-spacing:.12em;background:#be123c;border-radius:8px;padding:6px 10px;font-size:calc(12px * var(--k))}
+h1{margin:0;font-size:calc(24px * var(--k))}
+h1 span{color:var(--vurgu);font-weight:600}
+.bos{flex:1}
+.btn{background:#6f1230;border:1px solid #fb7185;border-radius:10px;padding:8px 12px;font-weight:700}
+.btn.ana{background:linear-gradient(180deg,#ffe4e6,#fb7185);color:#3f0a18;border-color:#fff1f2}
+.btn.secili{outline:2px solid #fff1f2;background:#be123c}
+.btn.kucuk{padding:6px 8px;font-size:calc(13px * var(--k))}
+.sahne{display:grid;grid-template-columns:280px 1fr;gap:10px;padding:10px;min-height:0}
+.cember{background:#3f0a18;border:1px solid var(--cizgi);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0}
+canvas{width:min(100%,240px);height:min(42vh,240px)}
+.adimlar{display:grid;gap:6px;width:100%;padding:0 12px 12px}
+.adim{border:1px solid var(--cizgi);border-radius:10px;padding:6px 8px;font-size:calc(13px * var(--k));color:var(--soluk)}
+.adim.aktif{color:#fff;border-color:#fecaca;background:#9f1239}
+.kart{background:#3f0a18;border:1px solid var(--cizgi);border-radius:var(--r);min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+h2{margin:0;font-size:calc(22px * var(--k))}
+.not{color:var(--soluk);font-size:calc(14px * var(--k));line-height:1.4}
+.grup{display:flex;flex-wrap:wrap;gap:6px}
+.kartlar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.problem{background:#2a0a14;border:1px solid var(--cizgi);border-radius:12px;padding:8px;text-align:left;min-height:88px}
+.problem b{display:block}
+.problem i{display:block;height:28px;margin-bottom:4px;border-radius:8px}
+.soru{background:#2a0a14;border-radius:12px;padding:8px}
+.perde{position:fixed;inset:0;background:#1a060ccc;display:flex;align-items:center;justify-content:center;z-index:8}
+.perde.gizli{display:none}
+.kutu{width:min(720px,92vw);background:#3f0a18;border:1px solid #fecaca66;border-radius:18px;padding:18px}
+.kutu li,.kutu p{color:var(--soluk)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="ust">
+    <div class="marka">BİLFEN</div>
+    <h1>Tasarım Çemberi <span>Döngüsel süreç</span></h1>
+    <div class="bos"></div>
+    <button class="btn" id="yonergeBtn" type="button">Yönerge</button>
+    <button class="btn" id="basa" type="button">Çemberi başa al</button>
+  </header>
+  <main class="sahne">
+    <aside class="cember">
+      <canvas id="halka" width="320" height="320"></canvas>
+      <div class="adimlar" id="adimlar"></div>
+    </aside>
+    <section class="kart" id="icerik"></section>
+  </main>
+</div>
+<div class="perde gizli" id="yonerge">
+  <div class="kutu">
+    <h2>Ekran yönergesi</h2>
+    <ol>
+      <li>Bir problem sahnesi seç. Dört kısa soruyu hazır seçeneklerle yanıtla.</li>
+      <li>Temanı seç, iki ya da üç fikir kartını birleştir.</li>
+      <li>Bir fikri ölçütle gerekçelendir. Üç tasarım kavramı seç.</li>
+      <li>Prototip için üç parça seç. Prototip bitmiş ürün değildir.</li>
+      <li>Test sorularını işaretle. Neyi değiştireceğini seç. Ok yeniden başa döner.</li>
+    </ol>
+    <button class="btn ana" id="yonergeKapat" type="button">Kapat</button>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const ADIM = [
+  {id:"tanim", ad:"Tanımla ve araştır"},
+  {id:"fikir", ad:"Fikir üret"},
+  {id:"plan", ad:"Planla ve yarat"},
+  {id:"test", ad:"Test et"}
+];
+const PROBLEMLER = [
+  {id:"enerji", ad:"Boşta yanan ışık", renk:"#fbbf24", gozlem:["Boş sınıfta ışık yanıyor","Gündüz de lamba açık","Yalnızca akşam yanıyor"], kim:["Öğrenciler","Okul","İkisi de"], neden:["Enerji boşa gidiyor","Sınıf karanlık","Gürültü artıyor"], once:["Boş saatleri bilmek","Duvar rengini bilmek","Sadece yeni ampul almak"]},
+  {id:"plastik", ad:"Plastik atık", renk:"#38bdf8", gozlem:["Tek kullanımlık şişe birikiyor","Atık ayrılmıyor","Geri dönüşüm kutusu dolu"], kim:["Öğrenciler","Çevre","İkisi de"], neden:["Atık çoğalıyor","Su azalıyor","Yol kapanıyor"], once:["Günde kaç şişe çıktığını","Kutunun rengini","Sadece afiş asmayı"]},
+  {id:"su", ad:"Su tüketimi", renk:"#22d3ee", gozlem:["Musluk açık kalıyor","Bahçe çok sulanıyor","Su saati yüksek"], kim:["Okul","Bahçe bitkileri","İkisi de"], neden:["Su sınırlı","Daha çok ışık gerekir","Kantin kapanır"], once:["Nerede aktığını ölçmek","Musluk markasını ezberlemek","Hiç araştırmamak"]},
+  {id:"erisim", ad:"Erişilebilirlik", renk:"#a78bfa", gozlem:["Rampa yok","Kapı dar","Yönlendirme belirsiz"], kim:["Tüm kullanıcılar","Yalnızca öğretmenler","Kimse"], neden:["Bazı kişiler aynı yere ulaşamıyor","Duvar eski","Bahçe büyük"], once:["Kimin zorlandığını","Sadece renk seçmeyi","Kapı sayısını ezberlemeyi"]},
+  {id:"trafik", ad:"Yoğun geliş", renk:"#fb7185", gozlem:["Kapıda yığılma var","Yaya alanı dar","Bekleme uzun"], kim:["Öğrenciler ve aileler","Yalnızca şoförler","Kimse"], neden:["Güvenli geçiş zor","Daha çok plastik olur","Su biter"], once:["Hangi saatte biriktiğini","Araba markalarını","Hiç saymamayı"]},
+  {id:"golge", ad:"Gölgelik eksik", renk:"#f97316", gozlem:["Bahçede gölge yok","Oturma güneşte","Teneffüs kısa sürüyor"], kim:["Öğrenciler","Bitkiler","İkisi de"], neden:["Sıcak kullanım zor","Daha çok ödev olur","Kapı kapanır"], once:["Günün hangi saati sıcak","Sadece renk seçmek","Bank sayısını ezberlemek"]},
+  {id:"gida", ad:"Gıda israfı", renk:"#84cc16", gozlem:["Tabak dolu dönüyor","Paylaşım yok","Artık çöpe gidiyor"], kim:["Öğrenciler","Kantin","İkisi de"], neden:["Yiyecek boşa gidiyor","Daha çok trafik olur","Lamba eksik"], once:["Ne kadar artık çıktığını","Tabak desenini","Hiç bakmamayı"]},
+  {id:"gurultu", ad:"Gürültü", renk:"#e879f9", gozlem:["Koridor çok gürültülü","Ders bölünüyor","Ortak alan karışık"], kim:["Dersi dinleyenler","Herkes","Kimse"], neden:["Öğrenme zorlaşıyor","Su azalır","Rampa biter"], once:["Hangi saatte yükseldiğini","Hoparlör markasını","Sadece sesi kısmayı"]}
+];
+const TEMALAR = {
+  "Çevre ve Sürdürülebilirlik":["Atığı azalt","Yeniden kullan","Su tasarrufu sağla","Enerji tüketimini azalt","Doğayı koru","Geri dönüşümü kolaylaştır","Yağmur suyu topla","Tek kullanımı azalt"],
+  "Okul Yaşamı":["Öğrenme alanını iyileştir","Sınıf düzenini kolaylaştır","Zamanı daha iyi kullan","Gürültüyü azalt","Ortak alanı kullanışlı yap","Günlük bir sorunu çöz","Paylaşım köşesi kur","Teneffüsü sakinleştir"],
+  "Ulaşım":["Daha güvenli ulaşım","Trafiği azaltacak fikir","Yaya ve bisiklet kolaylığı","Bekleme süresini azalt","Ulaşımı çevreci yap","Herkes için erişilebilir yol","Kapıda yön işareti","Araçsız geliş günü"],
+  "Sağlık":["Hareketi teşvik et","Dinlenme alanını iyileştir","Sağlıklı alışkanlık","Stresi azalt","Güvenliği artır","İyi yaşam ortamı","Gölgede oturma","Su içmeyi kolaylaştır"],
+  "Teknoloji":["Enerjiyi ölç","Akıllı sulama","Işığı süreye bağla","Gürültüyü görünür kıl","Sensörle uyarı","Veriyi ekranda göster","Gereksiz çalışmayı kes","Bakımı hatırlat"],
+  "Erişilebilirlik":["Rampayı netleştir","Kapıyı geniş düşün","Yönlendirmeyi sadeleştir","Oturmayı çeşitlendir","İşaretleri büyüt","Yolu engelsiz tut","Her boy için yükseklik","Sessiz bir köşe bırak"]
+};
+const PARCALAR = ["Sensör","Işık","Yapı elemanı","Karton","Oluk","Depo","Etiket","Tekerlek","Bağlantı","Dişli"];
+const ONERILEN = {
+  enerji:["Sensör","Işık","Yapı elemanı"],
+  plastik:["Depo","Etiket","Karton"],
+  su:["Oluk","Depo","Bağlantı"],
+  erisim:["Yapı elemanı","Bağlantı","Karton"],
+  trafik:["Etiket","Işık","Tekerlek"],
+  golge:["Yapı elemanı","Karton","Bağlantı"],
+  gida:["Depo","Etiket","Sensör"],
+  gurultu:["Karton","Yapı elemanı","Sensör"]
+};
+const KAVRAM = ["İnsan","İhtiyaç","Çözüm","Sürdürülebilirlik","Güvenlik","Erişilebilirlik","Yenilik","İş birliği","Teknoloji","Doğa","Kullanıcı","Prototip","Test","Geliştirme"];
+const TEST = ["Çalışıyor mu?","Kullanıcıya uygun mu?","Daha iyi olabilir mi?","Güvenli mi?","Sürdürülebilir mi?","Erişilebilir mi?"];
+const DEGISTIR = ["Parçayı değiştir","Kullanıcıya sor","Güvenliği artır","Daha az malzeme kullan","Tekrar test et"];
+let asama = 0;
+let alt = "sec";
+let problem = null;
+let cevap = {};
+let tema = "Çevre ve Sürdürülebilirlik";
+let fikirler = [];
+let gerekce = "";
+let kavramlar = [];
+let parcalar = [];
+let test = {};
+let degisim = [];
+
+function olcek(){
+  const k = Math.max(0.62, Math.min(innerWidth / 1500, innerHeight / 860));
+  document.documentElement.style.setProperty("--k", k.toFixed(3));
+}
+function halka(){
+  const c = $("halka");
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, r = w * 0.34;
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = "#6f1230";
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  const renk = ["#fb7185","#fdba74","#fde68a","#86efac"];
+  for (let i = 0; i < 4; i++){
+    ctx.strokeStyle = i === asama ? "#fff" : renk[i];
+    ctx.lineWidth = i === asama ? 28 : 18;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI / 2 + i * Math.PI / 2 + 0.08, -Math.PI / 2 + (i + 1) * Math.PI / 2 - 0.08);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#fff7f5";
+  ctx.font = "700 18px Segoe UI";
+  ctx.textAlign = "center";
+  ctx.fillText("Döngü", cx, cy - 4);
+  ctx.font = "14px Segoe UI";
+  ctx.fillText("testten sonra başa", cx, cy + 16);
+  ctx.beginPath();
+  ctx.strokeStyle = "#fecaca";
+  ctx.lineWidth = 3;
+  ctx.arc(cx, cy, r + 26, 0.4, 1.4);
+  ctx.stroke();
+}
+function adimCiz(){
+  $("adimlar").innerHTML = ADIM.map((a, i) => `<div class="adim${i === asama ? " aktif" : ""}">${i + 1}. ${a.ad}</div>`).join("");
+  halka();
+}
+function dugme(sinif, metin, veri){
+  return `<button class="${sinif}" type="button" ${veri}>${metin}</button>`;
+}
+function icerik(){
+  adimCiz();
+  const k = $("icerik");
+  if (asama === 0 && alt === "sec"){
+    k.innerHTML = `<h2>Problemi seç</h2><p class="not">Kısa sahneler okuldan ve günlük yaşamdan. Birini seç, sonra sorular gelsin.</p><div class="kartlar">${PROBLEMLER.map((p) => `<button class="problem" type="button" data-id="${p.id}"><i style="background:${p.renk}"></i><b>${p.ad}</b></button>`).join("")}</div>`;
+    k.querySelectorAll(".problem").forEach((b) => b.onclick = () => { problem = PROBLEMLER.find((p) => p.id === b.dataset.id); cevap = {}; alt = "soru"; icerik(); });
+    return;
+  }
+  if (asama === 0 && alt === "soru"){
+    const sorular = [
+      ["Ne gözlemledin?", "gozlem", problem.gozlem],
+      ["Kimler etkileniyor?", "kim", problem.kim],
+      ["Problem neden önemli?", "neden", problem.neden],
+      ["Çözmeden önce neyi bilmeliyiz?", "once", problem.once]
+    ];
+    k.innerHTML = `<h2>${problem.ad}</h2><p class="not">Uzun metin yok. Hazır seçeneklerden birini işaretle.</p>` + sorular.map(([baslik, anahtar, secenek]) => `<div class="soru"><b>${baslik}</b><div class="grup">${secenek.map((s) => `<button class="btn kucuk${cevap[anahtar] === s ? " secili" : ""}" type="button" data-a="${anahtar}" data-v="${s}">${s}</button>`).join("")}</div></div>`).join("") + `<button class="btn ana" id="ileri" type="button">Fikir üretmeye geç</button>`;
+    k.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => { cevap[b.dataset.a] = b.dataset.v; icerik(); });
+    $("ileri").onclick = () => {
+      if (Object.keys(cevap).length < 4){
+        const n = document.createElement("p");
+        n.className = "not";
+        n.textContent = "Dört sorunun da bir seçeneği işaretli olsun.";
+        k.appendChild(n);
+        return;
+      }
+      asama = 1; alt = "kart"; tema = problem.id === "erisim" ? "Erişilebilirlik" : problem.id === "trafik" ? "Ulaşım" : problem.id === "gurultu" || problem.id === "gida" ? "Okul Yaşamı" : "Çevre ve Sürdürülebilirlik";
+      fikirler = []; icerik();
+    };
+    return;
+  }
+  if (asama === 1 && alt === "kart"){
+    const kart = TEMALAR[tema];
+    k.innerHTML = `<h2>İki ya da üç fikir seç</h2><p class="not">Tema: ${tema}. Aynı probleme birden fazla kart yakışır.</p><div class="grup">${Object.keys(TEMALAR).map((t) => `<button class="btn kucuk${t === tema ? " secili" : ""}" type="button" data-tema="${t}">${t}</button>`).join("")}</div><div class="grup">${kart.map((f) => `<button class="btn kucuk${fikirler.includes(f) ? " secili" : ""}" type="button" data-f="${f}">${f}</button>`).join("")}</div><p class="not">${fikirler.length ? "Birleşim: " + fikirler.join(" + ") : "Henüz kart yok."}</p><button class="btn ana" id="ileri" type="button">Karşılaştır</button>`;
+    k.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { tema = b.dataset.tema; fikirler = []; icerik(); });
+    k.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
+      const f = b.dataset.f;
+      if (fikirler.includes(f)) fikirler = fikirler.filter((x) => x !== f);
+      else if (fikirler.length < 3) fikirler.push(f);
+      icerik();
+    });
+    $("ileri").onclick = () => { if (fikirler.length < 2) return; alt = "gerekce"; gerekce = ""; icerik(); };
+    return;
+  }
+  if (asama === 1 && alt === "gerekce"){
+    const olcut = ["Daha sürdürülebilir","Daha kullanışlı","Daha ekonomik","Daha erişilebilir","Daha güvenli"];
+    k.innerHTML = `<h2>Fikri gerekçelendir</h2><p class="not">${fikirler.join(" + ")}</p><div class="grup">${fikirler.map((f) => `<button class="btn kucuk${gerekce.startsWith(f) ? " secili" : ""}" type="button" data-f="${f}">${f}</button>`).join("")}</div><div class="grup">${olcut.map((o) => `<button class="btn kucuk${gerekce.endsWith(o) ? " secili" : ""}" type="button" data-o="${o}">${o}</button>`).join("")}</div><p class="not">${gerekce || "Bir kart ve bir ölçüt seç."}</p><button class="btn ana" id="ileri" type="button">Kavram seç</button>`;
+    let kart = fikirler[0];
+    k.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { kart = b.dataset.f; const olcu = gerekce.split(" · ")[1] || ""; gerekce = olcu ? kart + " · " + olcu : kart; icerik(); });
+    k.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => { const f = gerekce.split(" · ")[0] || fikirler[0]; gerekce = f + " · " + b.dataset.o; icerik(); });
+    $("ileri").onclick = () => { if (!gerekce.includes(" · ")) return; alt = "kavram"; kavramlar = []; icerik(); };
+    return;
+  }
+  if (asama === 1 && alt === "kavram"){
+    k.innerHTML = `<h2>Üç kavram seç</h2><p class="not">Bir tasarım yalnızca güzel görünmekle ölçülmez.</p><div class="grup">${KAVRAM.map((ad) => `<button class="btn kucuk${kavramlar.includes(ad) ? " secili" : ""}" type="button" data-k="${ad}">${ad}</button>`).join("")}</div><p class="not" id="bag">${kavramlar.length === 3 ? kavramlar.join(" + ") + " seçtin. Tasarımını bu üç ölçüte göre değerlendirebilirsin." : "Üç kavram işaretle."}</p><button class="btn ana" id="ileri" type="button">Planla</button>`;
+    k.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => {
+      const ad = b.dataset.k;
+      if (kavramlar.includes(ad)) kavramlar = kavramlar.filter((x) => x !== ad);
+      else if (kavramlar.length < 3) kavramlar.push(ad);
+      icerik();
+    });
+    $("ileri").onclick = () => { if (kavramlar.length < 3) return; asama = 2; parcalar = []; icerik(); };
+    return;
+  }
+  if (asama === 2){
+    const oner = ONERILEN[problem.id];
+    const ortak = parcalar.filter((p) => oner.includes(p)).length;
+    k.innerHTML = `<h2>Üç parça seç</h2><p class="not">${problem.ad} için bir deneme modeli kuruyorsun. Prototip, bitmiş ürün değildir.</p><div class="grup">${PARCALAR.map((p) => `<button class="btn kucuk${parcalar.includes(p) ? " secili" : ""}" type="button" data-p="${p}">${p}</button>`).join("")}</div><p class="not">${parcalar.length ? "Seçilen: " + parcalar.join(", ") + ". " + (ortak >= 2 ? "Amaçla örtüşen parça var. Bunu test edebilirsin." : "Amaç için başka bir parça da gerekebilir. Bu da denemenin verisidir.") : "Üç bileşen seç."}</p><button class="btn ana" id="ileri" type="button">Test et</button>`;
+    k.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
+      const p = b.dataset.p;
+      if (parcalar.includes(p)) parcalar = parcalar.filter((x) => x !== p);
+      else if (parcalar.length < 3) parcalar.push(p);
+      icerik();
+    });
+    $("ileri").onclick = () => { if (parcalar.length < 3) return; asama = 3; test = {}; degisim = []; icerik(); };
+    return;
+  }
+  k.innerHTML = `<h2>Test et ve geliştir</h2><p class="not">${problem.ad} · ${parcalar.join(", ")}</p><div class="grup">${TEST.map((s) => `<button class="btn kucuk${test[s] ? " secili" : ""}" type="button" data-t="${s}">${s} ${test[s] ? "· evet" : ""}</button>`).join("")}</div><p class="not">Neyi değiştirirdin?</p><div class="grup">${DEGISTIR.map((s) => `<button class="btn kucuk${degisim.includes(s) ? " secili" : ""}" type="button" data-d="${s}">${s}</button>`).join("")}</div><p class="not"><b>TEST → GERİ BİLDİRİM → GELİŞTİR → TEKRAR DENE</b><br>İlk deneme bitmiş ürün değildir. Başarısız test sonraki tur için veridir.</p><button class="btn ana" id="dongu" type="button">Ok başa döner</button>`;
+  k.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { test[b.dataset.t] = !test[b.dataset.t]; icerik(); });
+  k.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => {
+    const s = b.dataset.d;
+    degisim = degisim.includes(s) ? degisim.filter((x) => x !== s) : degisim.concat(s);
+    icerik();
+  });
+  $("dongu").onclick = () => {
+    asama = 0; alt = "sec"; problem = null; cevap = {}; fikirler = []; gerekce = ""; kavramlar = []; parcalar = []; test = {}; degisim = [];
+    icerik();
+  };
+}
+function basla(){ asama = 0; alt = "sec"; problem = null; icerik(); }
+$("basa").onclick = basla;
+$("yonergeBtn").onclick = () => $("yonerge").classList.remove("gizli");
+$("yonergeKapat").onclick = () => $("yonerge").classList.add("gizli");
+addEventListener("resize", olcek);
+olcek();
+icerik();
+</script>
+</body>
+</html>

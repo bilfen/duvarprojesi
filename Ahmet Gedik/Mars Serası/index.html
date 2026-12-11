@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mars Serası · Bilfen</title>
+<style>
+:root{
+  --k:1; --zemin:#2a1208; --yazi:#fff7ed; --soluk:#f3d2b4; --vurgu:#fed7aa; --vurgu2:#c2410c;
+  --cizgi:#9a3412; --r:calc(16px * var(--k));
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi)}
+body{overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.ust{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#431407;border-bottom:2px solid var(--vurgu2)}
+.marka{font-weight:800;letter-spacing:.12em;background:#c2410c;border-radius:8px;padding:6px 10px;font-size:calc(12px * var(--k))}
+h1{margin:0;font-size:calc(24px * var(--k))}
+h1 span{color:var(--vurgu);font-weight:600}
+.bos{flex:1}
+.btn{background:#7c2d12;border:1px solid #ea580c;border-radius:10px;padding:8px 12px;font-weight:700}
+.btn.ana{background:linear-gradient(180deg,#ffedd5,#fb923c);color:#431407;border-color:#fff7ed}
+.btn.secili{outline:2px solid #ffedd5}
+.btn.kucuk{padding:6px 8px;font-size:calc(13px * var(--k))}
+.sahne{display:grid;grid-template-columns:1.05fr .95fr;gap:10px;padding:10px;min-height:0}
+.kart{background:#431407;border:1px solid var(--cizgi);border-radius:var(--r);min-height:0;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+canvas{width:100%;height:calc(250px * var(--k));background:#2a1208;border-radius:12px;display:block}
+.grup{display:flex;gap:6px;flex-wrap:wrap}
+.yazi{background:#2a1208;border:1px solid var(--cizgi);border-radius:12px;padding:8px 10px;line-height:1.4;font-size:calc(14px * var(--k))}
+.yazi strong{color:var(--vurgu)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:calc(13px * var(--k));color:var(--soluk);display:block}
+input[type=range]{width:100%;accent-color:#fb923c}
+.alt{padding:0 12px 8px;color:var(--soluk);font-size:calc(13px * var(--k))}
+.perde{position:fixed;inset:0;background:#1c0a04cc;display:flex;align-items:center;justify-content:center;z-index:20}
+.perde.gizli{display:none}
+.kutu{width:min(740px,92vw);background:#431407;border:1px solid #fed7aa66;border-radius:18px;padding:20px}
+.kutu li,.kutu p{color:var(--soluk)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="ust">
+    <div class="marka">BİLFEN</div>
+    <h1>Mars Serası <span>Karar insanda</span></h1>
+    <div class="bos"></div>
+    <button class="btn" id="yonergeBtn" type="button">Yönerge</button>
+  </header>
+  <main class="sahne">
+    <section class="kart">
+      <div class="grup" id="bitkiler"></div>
+      <canvas id="sera"></canvas>
+      <div class="yazi" id="tahmin">Bitkiyi seç. Döner tabla modeli tarama alanına getirir.</div>
+      <div class="grup">
+        <button class="btn kucuk" id="dogru" type="button">Tahmin doğru</button>
+        <button class="btn kucuk" id="yanlis" type="button">Tahmin yanlış</button>
+        <button class="btn kucuk" id="yeniden" type="button">Yeniden tara</button>
+      </div>
+      <div class="yazi" id="kontrol">Kameranın gördüğü model ile senin seçimin aynı olmak zorunda değildir.</div>
+    </section>
+    <section class="kart">
+      <div class="grid">
+        <label>Su <b id="suY">24</b><input id="su" type="range" min="8" max="40" value="24"></label>
+        <label>Işık <b id="isikY">60</b><input id="isik" type="range" min="20" max="100" value="60"></label>
+        <label>Alan <b id="alanY">2</b><input id="alan" type="range" min="1" max="4" value="2"></label>
+        <label>Süre, gün <b id="gunY">40</b><input id="gun" type="range" min="20" max="130" value="40"></label>
+      </div>
+      <div class="yazi" id="karsilastir">Kaynakları ayarla. Üç bitkinin ihtiyacı yan yana durur.</div>
+      <div class="yazi" id="oneri">Yapay zekâ, verdiğin kaynaklara göre bir bitki önerir ve belirsizliğini söyler.</div>
+      <div class="grup" id="karar"></div>
+      <div class="grup" id="gerekceler"></div>
+      <div class="yazi" id="sonuc">Son karar öğrencinindir.</div>
+    </section>
+  </main>
+  <footer class="alt">Kamera yalnızca bitki modelini tarar. Yüz görüntülenmez, görüntü kaydedilmez. Su, ışık, alan ve süre sınırlıdır.</footer>
+</div>
+<div class="perde gizli" id="yonerge">
+  <div class="kutu">
+    <h2>Ekran yönergesi</h2>
+    <ol>
+      <li>Zeytin, Marul veya Turp seç. Tabla döner, model tarama alanına gelir.</li>
+      <li>Yapay zekânın yüzde tahminini oku. Doğru ya da yanlış de.</li>
+      <li>Yeniden tara. Aynı model farklı bir tahmin de üretebilir.</li>
+      <li>Su, ışık, alan ve süreyi ayarla. İhtiyaç tablosuyla karşılaştır.</li>
+      <li>Öneriyi ve belirsizliği oku. Seraya kendi bitkini ve gerekçeni sen koy.</li>
+    </ol>
+    <button class="btn ana" id="yonergeKapat" type="button">Kapat</button>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const BITKI = {
+  Zeytin:{su:28, isik:70, alan:3, gun:110, verim:"Uzun dönemde yağ"},
+  Marul:{su:20, isik:55, alan:1, gun:32, verim:"Hızlı yaprak"},
+  Turp:{su:14, isik:48, alan:1, gun:26, verim:"Kısa sürede kök"}
+};
+const ADLAR = Object.keys(BITKI);
+const KARIS = {Zeytin:"Marul", Marul:"Turp", Turp:"Zeytin"};
+const GEREKCE = ["Az su","Kısa süre","Az alan","Dayanıklılık"];
+let secim = "Marul";
+let aci = 0;
+let hedefAci = 0;
+let tarama = 0;
+let tahmin = null;
+let deger = null;
+let karar = null;
+let gerekce = "Kısa süre";
+const c = $("sera");
+const ctx = c.getContext("2d");
+
+function olcek(){
+  const k = Math.max(0.6, Math.min(innerWidth / 1500, innerHeight / 900));
+  document.documentElement.style.setProperty("--k", k.toFixed(3));
+  const r = c.getBoundingClientRect();
+  const d = Math.min(devicePixelRatio || 1, 2);
+  c.width = Math.max(2, Math.round(r.width * d));
+  c.height = Math.max(2, Math.round(Math.max(r.height, 180) * d));
+}
+function kaynak(){
+  return {su:Number($("su").value), isik:Number($("isik").value), alan:Number($("alan").value), gun:Number($("gun").value)};
+}
+function uygun(ad, k){
+  const b = BITKI[ad];
+  let puan = 0;
+  const not = [];
+  if (k.su >= b.su) puan++; else not.push("su az");
+  if (k.isik >= b.isik) puan++; else not.push("ışık az");
+  if (k.alan >= b.alan) puan++; else not.push("alan dar");
+  if (k.gun >= b.gun) puan++; else not.push("süre kısa");
+  return {puan, not, verim:b.verim};
+}
+function tahminUret(){
+  const k = kaynak();
+  const zor = k.isik < 35 || Math.random() < 0.25;
+  if (zor) return {ad:KARIS[secim], guven:42 + Math.floor(Math.random() * 16)};
+  return {ad:secim, guven:78 + Math.floor(Math.random() * 15)};
+}
+function tara(){
+  tarama = performance.now() + 1100;
+  tahmin = null;
+  deger = null;
+}
+function sec(ad){
+  secim = ad;
+  hedefAci = -ADLAR.indexOf(ad) * (Math.PI * 2 / 3);
+  karar = null;
+  tara();
+  cizButon();
+}
+function oneriHesap(){
+  const k = kaynak();
+  const sirali = ADLAR.map((ad) => ({ad, ...uygun(ad, k)})).sort((a, b) => b.puan - a.puan);
+  const fark = sirali[0].puan - sirali[1].puan;
+  const belirsiz = fark <= 0;
+  return {ad:sirali[0].ad, belirsiz, puan:sirali[0].puan, ikinci:sirali[1].ad};
+}
+function bitkiCiz(ad, x, y, s){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  if (ad === "Zeytin"){
+    ctx.fillStyle = "#7c4a1d";
+    ctx.fillRect(-6, -10, 12, 46);
+    ctx.fillStyle = "#3f6212";
+    ctx.beginPath(); ctx.arc(0, -24, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#65a30d";
+    ctx.beginPath(); ctx.arc(-16, -18, 8, 0, Math.PI * 2); ctx.arc(14, -12, 7, 0, Math.PI * 2); ctx.fill();
+  } else if (ad === "Marul"){
+    ctx.fillStyle = "#4d7c0f";
+    for (let i = 0; i < 6; i++){
+      ctx.beginPath();
+      ctx.ellipse(0, -8, 10, 28, i * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.ellipse(0, 8, 16, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#166534";
+    ctx.beginPath(); ctx.ellipse(-8, -16, 8, 16, -0.4, 0, Math.PI * 2); ctx.ellipse(8, -16, 8, 16, 0.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function ciz(){
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, "#7c2d12");
+  g.addColorStop(1, "#431407");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.62;
+  ctx.fillStyle = "#78350f";
+  ctx.beginPath(); ctx.ellipse(cx, cy + 10, w * 0.34, h * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+  const fark = Math.atan2(Math.sin(hedefAci - aci), Math.cos(hedefAci - aci));
+  aci += fark * 0.08;
+  const yer = ADLAR.map((ad, i) => {
+    const a = aci + i * Math.PI * 2 / 3 - Math.PI / 2;
+    return {ad, x:cx + Math.cos(a) * w * 0.22, y:cy + Math.sin(a) * h * 0.1};
+  }).sort((p, q) => q.y - p.y);
+  yer.forEach((p, i) => {
+    const onde = i === yer.length - 1;
+    bitkiCiz(p.ad, p.x, p.y - (onde ? 46 : 6), onde ? 1.2 : 0.68);
+  });
+  ctx.strokeStyle = "#ffedd5";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(w * 0.34, h * 0.08, w * 0.32, h * 0.42);
+  ctx.fillStyle = "#ffedd5";
+  ctx.font = `${Math.round(w * 0.035)}px Segoe UI`;
+  ctx.fillText(tarama > performance.now() ? "Model taranıyor" : "Tarama alanı", w * 0.36, h * 0.07);
+  if (tarama && performance.now() > tarama && !tahmin){
+    tahmin = tahminUret();
+    tarama = 0;
+    yaz();
+  }
+  requestAnimationFrame(ciz);
+}
+function yaz(){
+  const k = kaynak();
+  $("suY").textContent = k.su;
+  $("isikY").textContent = k.isik;
+  $("alanY").textContent = k.alan;
+  $("gunY").textContent = k.gun;
+  if (tahmin){
+    $("tahmin").innerHTML = `<strong>${tahmin.ad} %${tahmin.guven}</strong><br>Model bir olasılık verdi. Seçimin: ${secim}. ${tahmin.ad === secim ? "Etiketler şu an aynı." : "Etiketler farklı. Model yanılabilir."}`;
+  } else if (tarama) {
+    $("tahmin").textContent = "Kamera bitki modelini tarıyor. Yüz bu karede yok.";
+  }
+  const satir = ADLAR.map((ad) => {
+    const u = uygun(ad, k);
+    const b = BITKI[ad];
+    return `${ad}: su ${b.su}, ışık ${b.isik}, alan ${b.alan}, ${b.gun} gün · uyan ${u.puan}/4${u.not.length ? " (" + u.not.join(", ") + ")" : ""} · ${b.verim}`;
+  }).join("<br>");
+  $("karsilastir").innerHTML = satir;
+  const on = oneriHesap();
+  $("oneri").innerHTML = `<strong>Öneri: ${on.ad}</strong> · belirsizlik ${on.belirsiz ? "yüksek" : "düşük"}. ${on.belirsiz ? on.ikinci + " ile skor yakın." : "Skor farkı belirgin."} Öneri bir karar değildir.`;
+  if (karar){
+    const u = uygun(karar, k);
+    $("sonuc").innerHTML = `Senin kararın: <strong>${karar}</strong>. Gerekçe: ${gerekce}. Bu kaynakta ${u.puan}/4 ölçüt karşılanıyor. ${u.puan < 3 ? "Koşul dar; bu da bir veridir." : "Koşul bu bitkiyle örtüşüyor."}`;
+  }
+}
+function degerlendir(dogruMu){
+  if (!tahmin) return;
+  const ayni = tahmin.ad === secim;
+  const tutarli = dogruMu === ayni;
+  deger = tutarli;
+  $("kontrol").textContent = tutarli
+    ? (ayni ? "Tahmin seçiminle aynı ve sen de doğru dedin." : "Tahmin seçiminden farklıydı, sen yanlış dedin. Kontrol işe yaradı.")
+    : (ayni ? "Tahmin seçiminle aynıydı. Yanlış demen ölçümü kaçırdı." : "Model seçiminden farklı bir ad söyledi. Doğru demen bu farkı onayladı.");
+}
+function cizButon(){
+  $("bitkiler").querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.ad === secim));
+  $("gerekceler").querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.g === gerekce));
+  $("karar").querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.ad === karar));
+}
+$("bitkiler").innerHTML = ADLAR.map((ad) => `<button class="btn" type="button" data-ad="${ad}">${ad}</button>`).join("");
+$("karar").innerHTML = ADLAR.map((ad) => `<button class="btn kucuk" type="button" data-ad="${ad}">Kararım: ${ad}</button>`).join("");
+$("gerekceler").innerHTML = GEREKCE.map((g) => `<button class="btn kucuk" type="button" data-g="${g}">${g}</button>`).join("");
+$("bitkiler").onclick = (e) => { const b = e.target.closest("button"); if (b) sec(b.dataset.ad); };
+$("karar").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; karar = b.dataset.ad; cizButon(); yaz(); };
+$("gerekceler").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; gerekce = b.dataset.g; cizButon(); yaz(); };
+$("dogru").onclick = () => degerlendir(true);
+$("yanlis").onclick = () => degerlendir(false);
+$("yeniden").onclick = tara;
+["su","isik","alan","gun"].forEach((id) => $(id).oninput = yaz);
+$("yonergeBtn").onclick = () => $("yonerge").classList.remove("gizli");
+$("yonergeKapat").onclick = () => $("yonerge").classList.add("gizli");
+addEventListener("resize", olcek);
+olcek();
+sec("Marul");
+cizButon();
+yaz();
+requestAnimationFrame(ciz);
+</script>
+</body>
+</html>

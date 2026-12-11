@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot El · Bilfen</title>
+<style>
+:root{
+  --k:1;
+  --zemin:#101a28;
+  --panel:#162433;
+  --panel2:#1d3044;
+  --cizgi:#2d4d68;
+  --yazi:#eef6fb;
+  --soluk:#9eb4c6;
+  --vurgu:#3ec2e0;
+  --vurgu2:#1b7f99;
+  --vurgu-acik:#b7f3ff;
+  --uyari:#f2b84b;
+  --hata:#ef6f6c;
+  --r:calc(16px * var(--k));
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi)}
+body{overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.ust{display:flex;align-items:center;gap:calc(14px * var(--k));padding:calc(10px * var(--k)) calc(18px * var(--k));background:linear-gradient(90deg,#163044,#121e2c);border-bottom:2px solid #1b7f99}
+.marka{font-weight:800;letter-spacing:.14em;font-size:calc(13px * var(--k));background:#0c4c8a;border-radius:calc(8px * var(--k));padding:calc(6px * var(--k)) calc(10px * var(--k))}
+h1{margin:0;font-size:calc(26px * var(--k));font-weight:750}
+h1 span{color:var(--vurgu-acik);font-weight:600}
+.bos{flex:1}
+.rozet{font-size:calc(15px * var(--k));padding:calc(6px * var(--k)) calc(12px * var(--k));border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk);background:#12202e}
+.rozet.canli{color:var(--vurgu-acik);border-color:var(--vurgu2)}
+.rozet.uyari{color:var(--uyari);border-color:#7a5a1f}
+.btn{background:linear-gradient(180deg,#245068,#173246);border:1px solid #2d6d86;border-radius:calc(12px * var(--k));padding:calc(10px * var(--k)) calc(16px * var(--k));font-weight:700;font-size:calc(16px * var(--k))}
+.btn:hover{border-color:var(--vurgu-acik)}
+.btn.ana{background:linear-gradient(180deg,#49d0ea,#1b93b0);color:#042028;border-color:#b7f3ff}
+.sahne{display:grid;grid-template-columns:1.05fr .95fr;gap:calc(14px * var(--k));padding:calc(14px * var(--k));min-height:0}
+.kart{position:relative;background:linear-gradient(160deg,#1a2e42,#121e2c);border:1px solid #2a536c;border-radius:var(--r);min-height:0;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff18}
+.kart h2{position:absolute;left:calc(14px * var(--k));top:calc(12px * var(--k));margin:0;z-index:2;font-size:calc(18px * var(--k));background:#0d1824cc;border:1px solid var(--cizgi);border-radius:999px;padding:calc(4px * var(--k)) calc(12px * var(--k))}
+canvas,video{width:100%;height:100%;display:block;object-fit:cover}
+video{position:absolute;inset:0;transform:scaleX(-1);background:#070d14}
+#harita{position:absolute;inset:0}
+.alt{display:grid;grid-template-columns:1.3fr .8fr .9fr;gap:calc(12px * var(--k));padding:0 calc(14px * var(--k)) calc(14px * var(--k))}
+.olcu{background:#142433;border:1px solid var(--cizgi);border-radius:calc(14px * var(--k));padding:calc(10px * var(--k)) calc(14px * var(--k))}
+.olcu b{display:block;font-size:calc(20px * var(--k));margin-top:calc(2px * var(--k))}
+.olcu small{color:var(--soluk);font-size:calc(13px * var(--k))}
+.cubuk{height:calc(8px * var(--k));background:#0c1620;border-radius:99px;margin-top:calc(8px * var(--k));overflow:hidden}
+.cubuk i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vurgu2),var(--vurgu-acik))}
+input[type=range]{width:100%;accent-color:#3ec2e0}
+.perde{position:fixed;inset:0;background:#070d14cc;display:flex;align-items:center;justify-content:center;z-index:20;padding:calc(20px * var(--k))}
+.perde.gizli{display:none}
+.kutu{width:min(760px,92vw);background:#14283a;border:1px solid #3ec2e066;border-radius:calc(18px * var(--k));padding:calc(22px * var(--k)) calc(26px * var(--k));box-shadow:0 20px 60px #000a}
+.kutu h2{margin:0 0 calc(8px * var(--k));font-size:calc(28px * var(--k))}
+.kutu p,.kutu li{color:var(--soluk);font-size:calc(16px * var(--k));line-height:1.45}
+.kutu ol{margin:calc(8px * var(--k)) 0 calc(14px * var(--k));padding-left:calc(20px * var(--k))}
+.satir{display:flex;gap:calc(10px * var(--k));flex-wrap:wrap}
+.not{font-size:calc(14px * var(--k));color:var(--vurgu-acik)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="ust">
+    <div class="marka">BİLFEN</div>
+    <h1>Robot El <span>İnsandan Makineye</span></h1>
+    <div class="bos"></div>
+    <div class="rozet" id="durum">Demo</div>
+    <button class="btn" id="yonergeBtn" type="button">Yönerge</button>
+    <button class="btn" id="demoBtn" type="button">Demo</button>
+    <button class="btn ana" id="kameraBtn" type="button">Kamerayı aç</button>
+  </header>
+  <main class="sahne">
+    <section class="kart" aria-label="Elinin 21 noktası">
+      <h2>Sen · 21 nokta</h2>
+      <video id="video" playsinline muted></video>
+      <canvas id="harita"></canvas>
+    </section>
+    <section class="kart" aria-label="Robot el">
+      <h2>Robot el</h2>
+      <canvas id="robot"></canvas>
+    </section>
+  </main>
+  <footer class="alt">
+    <div class="olcu">
+      <small>Gecikme · sayılar robot ele hemen gitmez</small>
+      <b id="gecikmeYazi">450 ms</b>
+      <input id="gecikme" type="range" min="0" max="1200" step="50" value="450" aria-label="Gecikme">
+    </div>
+    <div class="olcu">
+      <small>Anlık fark · senin elin ile robotun duruşu</small>
+      <b id="farkYazi">%0</b>
+      <div class="cubuk"><i id="farkCubuk"></i></div>
+    </div>
+    <div class="olcu">
+      <small>Mekanik sınır · parmak her açıya kıvrılamaz</small>
+      <b id="sinirYazi">Sınırın içinde</b>
+    </div>
+  </footer>
+</div>
+
+<div class="perde gizli" id="yonerge">
+  <div class="kutu">
+    <h2>Ekran yönergesi</h2>
+    <p>Bu adımlar panoda değil, yalnızca bu uygulamadadır.</p>
+    <ol>
+      <li>Kamerayı aç. İstasyonu sırayla, tek kişi kullan.</li>
+      <li>Elini kameraya göster. Haritada 21 referans noktasını incele.</li>
+      <li>Parmaklarını aç, kapat ve farklı oranlarda bük.</li>
+      <li>Robot eli izle. Hangi hareketi iyi kopyaladığına, hangisinde zorlandığına bak.</li>
+      <li>Gecikmeyi değiştir. Hareketin ile robotun hareketi arasındaki farkı karşılaştır.</li>
+    </ol>
+    <p class="not">Görüntü kaydedilmez ve gönderilmez. Kamera yalnızca bu andaki noktaları ölçer.</p>
+    <div class="satir">
+      <button class="btn ana" id="yonergeKapat" type="button">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const video = $("video");
+const harita = $("harita");
+const robot = $("robot");
+const hctx = harita.getContext("2d");
+const rctx = robot.getContext("2d");
+
+const PARMAK = [
+  [1, 2, 3, 4],
+  [5, 6, 7, 8],
+  [9, 10, 11, 12],
+  [13, 14, 15, 16],
+  [17, 18, 19, 20]
+];
+const BAG = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const SAHNE = [
+  {ad:"Açık el", k:[0.06,0.05,0.04,0.05,0.07], sure:1700},
+  {ad:"Yumruk", k:[0.78,0.96,0.98,0.96,0.9], sure:1700},
+  {ad:"İşaret", k:[0.72,0.06,0.94,0.94,0.9], sure:1700},
+  {ad:"Kıskaç", k:[0.62,0.58,0.12,0.2,0.28], sure:1700}
+];
+const UST_SINIR = 0.9;
+
+let mod = "demo";
+let canli = false;
+let eller = null;
+let sonNokta = null;
+let sonKivrim = [0.1,0.1,0.1,0.1,0.1];
+let sinirda = false;
+const gecmis = [];
+let demoT0 = performance.now();
+
+function olcek(){
+  const k = Math.max(0.65, Math.min(window.innerWidth / 1280, window.innerHeight / 800));
+  document.documentElement.style.setProperty("--k", k.toFixed(3));
+  boyut(harita);
+  boyut(robot);
+}
+function boyut(c){
+  const r = c.getBoundingClientRect();
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.max(2, Math.round(r.width * d));
+  c.height = Math.max(2, Math.round(r.height * d));
+}
+function sin(v){ return Math.max(-1, Math.min(1, v)); }
+function aci(a, b, c){
+  const abx = a.x - b.x, aby = a.y - b.y, cbx = c.x - b.x, cby = c.y - b.y;
+  const m = Math.hypot(abx, aby) * Math.hypot(cbx, cby);
+  if (m < 1e-6) return Math.PI;
+  return Math.acos(sin((abx * cbx + aby * cby) / m));
+}
+function kivrimOlc(n){
+  return PARMAK.map((p, i) => {
+    const eklem = i === 0 ? aci(n[p[0]], n[p[1]], n[p[3]]) : aci(n[p[0]], n[p[1]], n[p[3]]);
+    const ham = 1 - eklem / Math.PI;
+    return Math.max(0, Math.min(1.15, ham));
+  });
+}
+function sinirla(k){
+  let tas = false;
+  const deger = k.map((v) => {
+    if (v > UST_SINIR + 0.03) tas = true;
+    return Math.max(0.03, Math.min(UST_SINIR, v));
+  });
+  return {deger, tas};
+}
+function kaydet(k){
+  const simdi = performance.now();
+  gecmis.push({t:simdi, k:k.slice()});
+  const kes = simdi - 2500;
+  while (gecmis.length && gecmis[0].t < kes) gecmis.shift();
+}
+function gecikmeli(ms){
+  const hedef = performance.now() - ms;
+  let sec = gecmis[0];
+  for (const g of gecmis){
+    if (g.t <= hedef) sec = g;
+    else break;
+  }
+  return sec ? sec.k : sonKivrim;
+}
+function farkYuzde(a, b){
+  let t = 0;
+  for (let i = 0; i < 5; i++) t += Math.abs(a[i] - b[i]);
+  return Math.round(Math.min(100, (t / 5) * 100));
+}
+
+function sentetik(k){
+  const n = Array.from({length:21}, () => ({x:0.5, y:0.62}));
+  n[0] = {x:0.50, y:0.78};
+  const taban = [
+    {x:0.34, y:0.64, yon:-2.55},
+    {x:0.40, y:0.52, yon:-1.78},
+    {x:0.50, y:0.50, yon:-1.57},
+    {x:0.60, y:0.52, yon:-1.38},
+    {x:0.68, y:0.56, yon:-1.2}
+  ];
+  const boy = [0.075, 0.062, 0.048];
+  PARMAK.forEach((p, pi) => {
+    let x = taban[pi].x, y = taban[pi].y, yon = taban[pi].yon;
+    const bend = Math.min(UST_SINIR, k[pi]) * 1.25;
+    const ek = [bend * 0.35, bend, bend * 0.85];
+    n[p[0]] = {x, y};
+    for (let i = 0; i < 3; i++){
+      yon += ek[i];
+      x += Math.cos(yon) * boy[i];
+      y += Math.sin(yon) * boy[i];
+      n[p[i + 1]] = {x, y};
+    }
+  });
+  return n;
+}
+function demoKivrim(simdi){
+  let gecen = (simdi - demoT0) % SAHNE.reduce((s, x) => s + x.sure, 0);
+  let i = 0;
+  while (gecen > SAHNE[i].sure){ gecen -= SAHNE[i].sure; i++; }
+  const sonra = SAHNE[(i + 1) % SAHNE.length];
+  const oran = gecen / SAHNE[i].sure;
+  const yumusak = oran * oran * (3 - 2 * oran);
+  return SAHNE[i].k.map((v, j) => v + (sonra.k[j] - v) * yumusak);
+}
+
+function cizHarita(nokta, etiket){
+  const w = harita.width, h = harita.height;
+  hctx.clearRect(0, 0, w, h);
+  if (!canli){
+    const g = hctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#123044");
+    g.addColorStop(1, "#0b1622");
+    hctx.fillStyle = g;
+    hctx.fillRect(0, 0, w, h);
+  }
+  if (!nokta) return;
+  const X = (p) => (1 - p.x) * w;
+  const Y = (p) => p.y * h;
+  hctx.lineWidth = Math.max(2, w * 0.004);
+  hctx.beginPath();
+  hctx.moveTo(X(nokta[0]), Y(nokta[0]));
+  [5, 9, 13, 17, 0].forEach((i) => hctx.lineTo(X(nokta[i]), Y(nokta[i])));
+  hctx.closePath();
+  hctx.fillStyle = "rgba(62,194,224,0.16)";
+  hctx.fill();
+  hctx.strokeStyle = "#7fe7ff";
+  hctx.beginPath();
+  BAG.forEach(([a, b]) => {
+    hctx.moveTo(X(nokta[a]), Y(nokta[a]));
+    hctx.lineTo(X(nokta[b]), Y(nokta[b]));
+  });
+  hctx.stroke();
+  nokta.forEach((p, i) => {
+    hctx.beginPath();
+    hctx.fillStyle = i === 0 ? "#f2b84b" : "#e9fbff";
+    hctx.arc(X(p), Y(p), i % 4 === 0 ? w * 0.012 : w * 0.008, 0, Math.PI * 2);
+    hctx.fill();
+  });
+  hctx.fillStyle = "#b7f3ff";
+  hctx.font = `${Math.round(w * 0.028)}px Segoe UI`;
+  hctx.fillText(etiket, w * 0.04, h * 0.12);
+}
+
+function metal(ctx, x0, y0, x1, y1, kal){
+  const ac = Math.atan2(y1 - y0, x1 - x0);
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.rotate(ac);
+  const boy = Math.hypot(x1 - x0, y1 - y0);
+  const grd = ctx.createLinearGradient(0, -kal, 0, kal);
+  grd.addColorStop(0, "#d5dee6");
+  grd.addColorStop(0.45, "#8ea0ae");
+  grd.addColorStop(1, "#3e4c57");
+  ctx.fillStyle = grd;
+  ctx.beginPath();
+  ctx.roundRect(0, -kal / 2, boy, kal, kal / 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.fillStyle = "#d7e2ea";
+  ctx.arc(x1, y1, kal * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#1d2a33";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+function cizRobot(k){
+  const w = robot.width, h = robot.height;
+  rctx.clearRect(0, 0, w, h);
+  const z = rctx.createLinearGradient(0, 0, w, h);
+  z.addColorStop(0, "#183246");
+  z.addColorStop(1, "#0d1824");
+  rctx.fillStyle = z;
+  rctx.fillRect(0, 0, w, h);
+
+  const cx = w * 0.5, cy = h * 0.62;
+  const olcekEl = Math.min(w, h);
+  rctx.save();
+  rctx.translate(cx, cy);
+  const govde = rctx.createLinearGradient(-80, -40, 80, 90);
+  govde.addColorStop(0, "#c5d0d8");
+  govde.addColorStop(1, "#667480");
+  rctx.fillStyle = govde;
+  rctx.beginPath();
+  rctx.roundRect(-olcekEl * 0.11, -olcekEl * 0.02, olcekEl * 0.22, olcekEl * 0.28, olcekEl * 0.04);
+  rctx.fill();
+  rctx.restore();
+
+  const taban = [
+    {x:cx - olcekEl * 0.1, y:cy + olcekEl * 0.02, yon:-2.4},
+    {x:cx - olcekEl * 0.1, y:cy - olcekEl * 0.08, yon:-1.9},
+    {x:cx, y:cy - olcekEl * 0.1, yon:-1.57},
+    {x:cx + olcekEl * 0.1, y:cy - olcekEl * 0.08, yon:-1.25},
+    {x:cx + olcekEl * 0.16, y:cy, yon:-1.02}
+  ];
+  const boy = [olcekEl * 0.11, olcekEl * 0.09, olcekEl * 0.07];
+  const kal = [olcekEl * 0.034, olcekEl * 0.03, olcekEl * 0.026, olcekEl * 0.024, olcekEl * 0.02];
+  taban.forEach((t, pi) => {
+    let x = t.x, y = t.y, yon = t.yon;
+    const bend = k[pi] * 1.3;
+    const ek = [bend * 0.4, bend, bend * 0.9];
+    let once = {x, y};
+    for (let i = 0; i < 3; i++){
+      yon += ek[i];
+      const nx = x + Math.cos(yon) * boy[i];
+      const ny = y + Math.sin(yon) * boy[i];
+      metal(rctx, x, y, nx, ny, kal[pi] * (1 - i * 0.18));
+      once = {x:nx, y:ny};
+      x = nx; y = ny;
+    }
+    rctx.beginPath();
+    rctx.fillStyle = "#e8eef2";
+    rctx.arc(once.x, once.y, kal[pi] * 0.34, 0, Math.PI * 2);
+    rctx.fill();
+  });
+}
+
+function guncelleYazi(insan, robotK, tas){
+  const ms = Number($("gecikme").value);
+  $("gecikmeYazi").textContent = ms + " ms";
+  const fark = farkYuzde(insan, robotK);
+  $("farkYazi").textContent = "%" + fark;
+  $("farkCubuk").style.width = fark + "%";
+  sinirda = tas;
+  $("sinirYazi").textContent = tas ? "Parmak daha fazla kapanamıyor" : "Sınırın içinde";
+  $("sinirYazi").style.color = tas ? "#f2b84b" : "#eef6fb";
+}
+
+function kare(simdi){
+  let insan;
+  let etiket = "21 referans noktası";
+  if (canli){
+    if (!sonNokta){
+      hctx.clearRect(0, 0, harita.width, harita.height);
+      hctx.fillStyle = "#b7f3ff";
+      hctx.font = `${Math.round(harita.width * 0.04)}px Segoe UI`;
+      hctx.fillText("El görünmüyor", harita.width * 0.08, harita.height * 0.2);
+      const rob = gecikmeli(Number($("gecikme").value));
+      cizRobot(rob);
+      guncelleYazi(rob, rob, false);
+    } else {
+    const olcu = kivrimOlc(sonNokta);
+    insan = olcu;
+    const s = sinirla(olcu);
+    kaydet(s.deger);
+    etiket = s.tas ? "21 nokta · mekanik sınır aşıldı" : "21 referans noktası";
+    cizHarita(sonNokta, etiket);
+    const rob = gecikmeli(Number($("gecikme").value));
+    cizRobot(rob);
+    guncelleYazi(insan, rob, s.tas);
+    }
+  } else {
+    insan = demoKivrim(simdi);
+    const s = sinirla(insan);
+    kaydet(s.deger);
+    cizHarita(sentetik(s.deger), "Demo · 21 referans noktası");
+    const rob = gecikmeli(Number($("gecikme").value));
+    cizRobot(rob);
+    guncelleYazi(insan, rob, s.tas);
+  }
+  requestAnimationFrame(kare);
+}
+
+function yukle(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = res;
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+async function modelleriYukle(){
+  if (window.Hands) return;
+  await yukle("https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js");
+}
+async function kamerayiAc(){
+  $("durum").textContent = "Kamera açılıyor";
+  try {
+    const akis = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user", width:{ideal:1280}, height:{ideal:720}},
+      audio:false
+    });
+    video.srcObject = akis;
+    await video.play();
+    await modelleriYukle();
+    eller = new Hands({
+      locateFile:(dosya) => "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/" + dosya
+    });
+    eller.setOptions({maxNumHands:1, modelComplexity:1, minDetectionConfidence:0.7, minTrackingConfidence:0.6});
+    eller.onResults((sonuc) => {
+      const el = sonuc.multiHandLandmarks && sonuc.multiHandLandmarks[0];
+      sonNokta = el || null;
+    });
+    canli = true;
+    mod = "kamera";
+    $("durum").textContent = "Kamera açık";
+    $("durum").className = "rozet canli";
+    let gonderiyor = false;
+    const dongu = async () => {
+      if (!canli) return;
+      if (!gonderiyor && video.readyState >= 2){
+        gonderiyor = true;
+        try { await eller.send({image:video}); }
+        finally { gonderiyor = false; }
+      }
+      requestAnimationFrame(dongu);
+    };
+    dongu();
+  } catch (hata) {
+    canli = false;
+    mod = "demo";
+    $("durum").textContent = "Demo · kamera yok";
+    $("durum").className = "rozet uyari";
+  }
+}
+function demoyaDon(){
+  canli = false;
+  sonNokta = null;
+  demoT0 = performance.now();
+  if (video.srcObject){
+    video.srcObject.getTracks().forEach((t) => t.stop());
+    video.srcObject = null;
+  }
+  $("durum").textContent = "Demo";
+  $("durum").className = "rozet";
+}
+
+$("kameraBtn").onclick = kamerayiAc;
+$("demoBtn").onclick = demoyaDon;
+$("yonergeBtn").onclick = () => $("yonerge").classList.remove("gizli");
+$("yonergeKapat").onclick = () => $("yonerge").classList.add("gizli");
+$("gecikme").oninput = () => { $("gecikmeYazi").textContent = $("gecikme").value + " ms"; };
+window.addEventListener("resize", olcek);
+olcek();
+requestAnimationFrame(kare);
+</script>
+</body>
+</html>

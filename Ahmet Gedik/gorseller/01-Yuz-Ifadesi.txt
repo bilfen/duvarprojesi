@@ -1,0 +1,15 @@
+YÜZ İFADESİ
+Hakkındaki gerçekler
+Dikey yazı: YÜZÜN SAYILARLA DİLİ
+
+Hub bilgileri
+- Kamera kaş, göz ve ağız noktalarını ölçer.
+- Görüntü piksellerden oluşan sayıdır.
+- Noktalar üç boyutlu bir yüz haritası kurar.
+- Gülümseme, kaş, göz ve ağız ayrı göstergedir.
+- Model bir olasılık üretir.
+- Tahmin, hissedilen duygu değildir.
+- Ekranda fotoğraf değil, nokta haritası görünür.
+- Noktalar sayıya, sayılar bir tahmine döner.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.

@@ -1,0 +1,14 @@
+TASARIM ÇEMBERİ
+Döngüsel süreç
+Dikey yazı: TASARIM BİR DÖNGÜDÜR
+
+Hub bilgileri
+- Tasarım bir ihtiyaçtan başlar.
+- Süreç döngüdür: tanımla, üret, planla, test et.
+- Testten sonra ok yeniden başa döner.
+- İlk deneme bitmiş ürün değildir.
+- Başarısız test sonraki tur için veridir.
+- Çözüm güvenlik ve sürdürülebilirlikle de ölçülür.
+- Prototip, deneme aracıdır.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.

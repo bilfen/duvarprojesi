@@ -1,0 +1,120 @@
+YÜZ İFADESİ
+Hakkındaki gerçekler
+Dikey yazı: YÜZÜN SAYILARLA DİLİ
+
+Hub bilgileri
+- Kamera kaş, göz ve ağız noktalarını ölçer.
+- Görüntü piksellerden oluşan sayıdır.
+- Noktalar üç boyutlu bir yüz haritası kurar.
+- Gülümseme, kaş, göz ve ağız ayrı göstergedir.
+- Model bir olasılık üretir.
+- Tahmin, hissedilen duygu değildir.
+- Ekranda fotoğraf değil, nokta haritası görünür.
+- Noktalar sayıya, sayılar bir tahmine döner.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.
+
+AKILLI BİNA
+Işıktan elektriğe
+Dikey yazı: IŞIKTAN ENERJİ
+
+Hub bilgileri
+- Fotovoltaik panel ışığı elektriğe çevirir.
+- Işık sensörü aydınlığı ölçer.
+- Işık artınca voltaj, akım ve güç değişir.
+- Yapay zekâ bu veriden enerji tahmini üretir.
+- Tahmin, bina sistemi için bir öneridir.
+- Fan ve panjur şeffaf koruyucunun arkasındadır.
+- Ölçülen değerler ekranda görünür.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.
+
+HAVA PİYANOSU
+Eşik ve kural
+Dikey yazı: EŞİK VE KURAL
+
+Hub bilgileri
+- Her tuşun hizasında bir mesafe sensörü vardır.
+- Sensör, dönen sinyali santimetreye çevirir.
+- Eşik, davranışı değiştiren sınırdır.
+- Mesafe eşikten küçükse nota çalar.
+- Aynı mesafe her zaman aynı notayı üretir.
+- Düzen kural tabanlıdır, yapay zekâ kullanmaz.
+- Ekran dokunmatik değildir.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.
+
+SOKOBAN
+Örnekten öğrenir
+Dikey yazı: VERİ MODELİ BELİRLER
+
+Hub bilgileri
+- Model, el hareketi örneklerinden öğrenir.
+- Her hareket için birçok örnek gerekir.
+- Çeşitli örnekler tanımayı güçlendirir.
+- Az ve tek tip veri yanlılık yaratır.
+- Güven skoru kanıt değildir.
+- Yeni kişide eski örnekler yanıltabilir.
+- Sınırlı veri başka elde hareketi kaçırır.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.
+
+ROBOT EL
+İnsandan makineye
+Dikey yazı: HAREKET SAYIYA DÖNÜŞÜR
+
+Hub bilgileri
+- Kamera elde 21 referans noktası bulur.
+- Fiziksel hareket sayılara dönüşür.
+- Sayılar robot elin eklemlerini çalıştırır.
+- Sayılar yeniden fiziksel harekete döner.
+- Gecikme kopyayı geri bırakır.
+- Mekanik sınır her açıyı kopyalamaz.
+- Ekranda fotoğraf değil, nokta haritası görünür.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.
+
+BİYOMETRİK ENERJİ
+Görünmeyen ışınım
+Dikey yazı: GÖRÜNMEYEN IŞINIM
+
+Hub bilgileri
+- Vücut, gözün görmediği kızılötesi yayar.
+- IR sensör bu ışınımı sayıya çevirir.
+- Sayı eşiğe gelince dijital tepki oluşur.
+- Algılamak, enerji üretmek değildir.
+- Sensör ısıyı görür, kimlik çıkarmaz.
+- Yüz okunmaz.
+- Görüntü kaydedilmez.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.
+
+MARS SERASI
+Karar insanda
+Dikey yazı: KARAR İNSANDA KALIR
+
+Hub bilgileri
+- Yapay zekâ bitkiyi tanır ve yanılabilir.
+- Tahmin bir olasılıktır, Marul %87 gibi.
+- Kamera yalnızca bitki modelini tarar.
+- Yüz görüntülenmez, görüntü kaydedilmez.
+- Su, ışık, alan ve süre sınırlıdır.
+- Sistem önerir ve belirsizliğini gösterir.
+- Son karar öğrencinindir.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.
+
+TASARIM ÇEMBERİ
+Döngüsel süreç
+Dikey yazı: TASARIM BİR DÖNGÜDÜR
+
+Hub bilgileri
+- Tasarım bir ihtiyaçtan başlar.
+- Süreç döngüdür: tanımla, üret, planla, test et.
+- Testten sonra ok yeniden başa döner.
+- İlk deneme bitmiş ürün değildir.
+- Başarısız test sonraki tur için veridir.
+- Çözüm güvenlik ve sürdürülebilirlikle de ölçülür.
+- Prototip, deneme aracıdır.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.

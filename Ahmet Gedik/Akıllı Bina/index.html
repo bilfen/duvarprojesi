@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akıllı Bina · Bilfen</title>
+<style>
+:root{
+  --k:1; --zemin:#06242a; --yazi:#eefaf8; --soluk:#b7d5d2; --vurgu:#7dffe2; --vurgu2:#128a86;
+  --cizgi:#1d6a68; --uyari:#f2b84b; --r:calc(16px * var(--k));
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi)}
+body{overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.ust{display:flex;align-items:center;gap:calc(12px * var(--k));padding:calc(10px * var(--k)) calc(16px * var(--k));background:linear-gradient(90deg,#0c3c42,#06242a);border-bottom:2px solid var(--vurgu2)}
+.marka{font-weight:800;letter-spacing:.14em;font-size:calc(13px * var(--k));background:#0e6a62;border-radius:calc(8px * var(--k));padding:calc(6px * var(--k)) calc(10px * var(--k))}
+h1{margin:0;font-size:calc(26px * var(--k));font-weight:750}
+h1 span{color:var(--vurgu);font-weight:600}
+.bos{flex:1}
+.rozet{font-size:calc(15px * var(--k));padding:calc(6px * var(--k)) calc(12px * var(--k));border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk)}
+.rozet.canli{color:var(--vurgu);border-color:var(--vurgu2)}
+.btn{background:#0e3e44;border:1px solid #1d7a74;border-radius:calc(12px * var(--k));padding:calc(9px * var(--k)) calc(14px * var(--k));font-weight:700}
+.btn.ana{background:linear-gradient(180deg,#b8fff0,#1aa896);color:#042420;border-color:#d8fff6}
+.btn.secili{outline:2px solid var(--vurgu);color:#042420;background:#8dffe0}
+.sahne{display:grid;grid-template-columns:1.15fr .85fr;gap:calc(12px * var(--k));padding:calc(12px * var(--k));min-height:0}
+.kart{background:linear-gradient(160deg,#0d4650,#082e34);border:1px solid #1d7a74;border-radius:var(--r);min-height:0;overflow:hidden;position:relative}
+canvas{width:100%;height:100%;display:block}
+.panel{padding:calc(14px * var(--k));display:flex;flex-direction:column;gap:calc(10px * var(--k));height:100%;overflow:auto}
+.grup{display:flex;gap:calc(8px * var(--k));flex-wrap:wrap}
+.olculer{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8px * var(--k))}
+.olcu{background:#08343a;border:1px solid var(--cizgi);border-radius:calc(12px * var(--k));padding:calc(8px * var(--k))}
+.olcu small{color:var(--soluk);display:block;font-size:calc(12px * var(--k))}
+.olcu b{font-size:calc(18px * var(--k))}
+.kutu-yazi{background:#08343a;border:1px solid var(--cizgi);border-radius:calc(12px * var(--k));padding:calc(10px * var(--k));font-size:calc(15px * var(--k));line-height:1.4}
+.kutu-yazi strong{color:var(--vurgu)}
+#grafik{height:calc(120px * var(--k));width:100%;background:#06282e;border-radius:calc(12px * var(--k));border:1px solid var(--cizgi)}
+.alt{padding:0 calc(14px * var(--k)) calc(10px * var(--k));color:var(--soluk);font-size:calc(14px * var(--k))}
+.perde{position:fixed;inset:0;background:#021416cc;display:flex;align-items:center;justify-content:center;z-index:20}
+.perde.gizli{display:none}
+.kutu{width:min(740px,92vw);background:#0d4650;border:1px solid #7dffe266;border-radius:calc(18px * var(--k));padding:calc(22px * var(--k))}
+.kutu h2{margin:0 0 8px}
+.kutu li,.kutu p{color:var(--soluk);line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="ust">
+    <div class="marka">BİLFEN</div>
+    <h1>Akıllı Bina <span>Işıktan elektriğe</span></h1>
+    <div class="bos"></div>
+    <div class="rozet" id="durum">Hazır</div>
+    <button class="btn" id="yonergeBtn" type="button">Yönerge</button>
+    <button class="btn ana" id="baslat" type="button">Başlat</button>
+  </header>
+  <main class="sahne">
+    <section class="kart" aria-label="Bina cephesi">
+      <canvas id="cephe"></canvas>
+    </section>
+    <section class="kart">
+      <div class="panel">
+        <div class="grup" id="isiklar">
+          <button class="btn" type="button" data-isik="dusuk">Düşük ışık</button>
+          <button class="btn secili" type="button" data-isik="orta">Orta ışık</button>
+          <button class="btn" type="button" data-isik="yuksek">Yüksek ışık</button>
+        </div>
+        <div class="olculer">
+          <div class="olcu"><small>Işık sensörü</small><b id="lux">0 lx</b></div>
+          <div class="olcu"><small>Voltaj</small><b id="volt">0 V</b></div>
+          <div class="olcu"><small>Akım</small><b id="akim">0 A</b></div>
+          <div class="olcu"><small>Güç</small><b id="guc">0 W</b></div>
+        </div>
+        <canvas id="grafik"></canvas>
+        <div class="kutu-yazi" id="oneri">Başlat. Işık düzeyini seç. Tahmin bir öneridir.</div>
+        <div class="grup" id="sistemler">
+          <button class="btn" type="button" data-sistem="fan">Havalandırma</button>
+          <button class="btn" type="button" data-sistem="panjur">Panjur</button>
+          <button class="btn" type="button" data-sistem="sensor">Sensör sistemi</button>
+        </div>
+        <div class="kutu-yazi" id="karsilastir">Senin kararın ile yapay zekâ önerisi burada yan yana durur.</div>
+      </div>
+    </section>
+  </main>
+  <footer class="alt" id="alt">Fan ve panjur koruyucunun arkasında çalışır. Süre bitince sistem sıfırlanır. Tahmin, bina için bir öneridir.</footer>
+</div>
+<div class="perde gizli" id="yonerge">
+  <div class="kutu">
+    <h2>Ekran yönergesi</h2>
+    <ol>
+      <li>Başlat. Deney kısa sürer, sonra kendiliğinden sıfırlanır.</li>
+      <li>Düşük, orta veya yüksek ışık seç.</li>
+      <li>Sensörün lüks değerini; panelin voltaj, akım ve gücünü izle.</li>
+      <li>Yapay zekâ önerisini oku. Sonra havalandırma, panjur veya sensör sistemini sen seç.</li>
+      <li>Fanın dönüşünü ya da panjurun hareketini izle. Öneriyle kendi kararını karşılaştır.</li>
+    </ol>
+    <button class="btn ana" id="yonergeKapat" type="button">Kapat</button>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const cephe = $("cephe");
+const grafik = $("grafik");
+const cctx = cephe.getContext("2d");
+const gctx = grafik.getContext("2d");
+const LUX = {dusuk:180, orta:460, yuksek:980};
+const AD = {dusuk:"Düşük", orta:"Orta", yuksek:"Yüksek", fan:"Havalandırma", panjur:"Panjur", sensor:"Sensör sistemi"};
+let isik = "orta";
+let sistem = null;
+let acik = false;
+let bitis = 0;
+let fanAci = 0;
+let panjur = 0.15;
+const gecmis = [];
+
+function olcek(){
+  const k = Math.max(0.62, Math.min(innerWidth / 1500, innerHeight / 860));
+  document.documentElement.style.setProperty("--k", k.toFixed(3));
+  boyut(cephe);
+  boyut(grafik);
+}
+function boyut(c){
+  const r = c.getBoundingClientRect();
+  const d = Math.min(devicePixelRatio || 1, 2);
+  c.width = Math.max(2, Math.round(r.width * d));
+  c.height = Math.max(2, Math.round(r.height * d));
+}
+function olc(){
+  if (!acik) return {lux:0, v:0, a:0, w:0};
+  const taban = LUX[isik];
+  const lux = taban + Math.sin(performance.now() / 420) * taban * 0.03;
+  const v = 18 * (1 - Math.exp(-lux / 700));
+  const a = 0.42 * (lux / 1000);
+  return {lux, v, a, w:v * a};
+}
+function oneriMetni(lux){
+  if (lux < 250) return {sistem:"sensor", metin:"Işık düşük. Sensör ölçüme devam etsin. Fan için üretim zayıf görünüyor. Bu bir tahmindir."};
+  if (lux < 700) return {sistem:"fan", metin:"Orta ışık. Kısa süreli havalandırma önerilir. Ölçülen güç bir olasılıktır, kesin üretim değildir."};
+  return {sistem:"panjur", metin:"Işık yüksek. Panjurun gölgelemesi önerilir. Tahmin, bina sistemi için bir öneridir."};
+}
+function sifirla(yazi){
+  acik = false;
+  sistem = null;
+  panjur = 0.15;
+  gecmis.length = 0;
+  document.querySelectorAll("#sistemler .btn").forEach((b) => b.classList.remove("secili"));
+  $("durum").textContent = yazi || "Hazır";
+  $("durum").className = "rozet";
+  $("baslat").textContent = "Başlat";
+}
+function baslat(){
+  acik = true;
+  bitis = performance.now() + 90000;
+  $("durum").textContent = "Deney açık";
+  $("durum").className = "rozet canli";
+  $("baslat").textContent = "Sıfırla";
+}
+function cizCephe(o){
+  const w = cephe.width, h = cephe.height;
+  cctx.clearRect(0, 0, w, h);
+  const g = cctx.createLinearGradient(0, 0, 0, h);
+  const parlak = acik ? Math.min(1, o.lux / 1000) : 0.05;
+  g.addColorStop(0, `rgb(${40 + parlak * 180},${90 + parlak * 80},${40})`);
+  g.addColorStop(1, "#07343a");
+  cctx.fillStyle = g;
+  cctx.fillRect(0, 0, w, h);
+  const bx = w * 0.18, by = h * 0.16, bw = w * 0.64, bh = h * 0.7;
+  cctx.fillStyle = "#d5ebe8";
+  cctx.fillRect(bx, by, bw, bh);
+  cctx.fillStyle = "#123c44";
+  for (let r = 0; r < 3; r++){
+    for (let k = 0; k < 3; k++){
+      const x = bx + bw * (0.08 + k * 0.31);
+      const y = by + bh * (0.08 + r * 0.3);
+      const ww = bw * 0.22, hh = bh * 0.2;
+      cctx.fillStyle = `rgba(120,190,210,${0.25 + parlak * 0.55})`;
+      cctx.fillRect(x, y, ww, hh);
+      cctx.save();
+      cctx.beginPath();
+      cctx.rect(x, y, ww, hh);
+      cctx.clip();
+      const kapali = panjur;
+      const serit = 7;
+      for (let s = 0; s < serit; s++){
+        const yy = y + (hh / serit) * s;
+        cctx.fillStyle = `rgba(20,40,48,${kapali})`;
+        cctx.fillRect(x, yy, ww, (hh / serit) * kapali);
+      }
+      cctx.restore();
+      cctx.strokeStyle = "#0d2e34";
+      cctx.strokeRect(x, y, ww, hh);
+    }
+  }
+  cctx.fillStyle = "#10282e";
+  cctx.fillRect(bx + bw * 0.4, by + bh * 0.62, bw * 0.2, bh * 0.38);
+  const fx = bx + bw * 0.78, fy = by + bh * 0.78, fr = Math.min(w, h) * 0.07;
+  cctx.beginPath();
+  cctx.strokeStyle = "rgba(180,255,230,0.35)";
+  cctx.lineWidth = 8;
+  cctx.arc(fx, fy, fr + 10, 0, Math.PI * 2);
+  cctx.stroke();
+  cctx.save();
+  cctx.translate(fx, fy);
+  cctx.rotate(fanAci);
+  cctx.fillStyle = "#d7fff4";
+  for (let i = 0; i < 4; i++){
+    cctx.rotate(Math.PI / 2);
+    cctx.beginPath();
+    cctx.ellipse(fr * 0.45, 0, fr * 0.42, fr * 0.16, 0, 0, Math.PI * 2);
+    cctx.fill();
+  }
+  cctx.restore();
+  cctx.beginPath();
+  cctx.fillStyle = "#07343a";
+  cctx.arc(fx, fy, fr * 0.18, 0, Math.PI * 2);
+  cctx.fill();
+  cctx.fillStyle = "#e8fff8";
+  cctx.font = `${Math.round(w * 0.028)}px Segoe UI`;
+  cctx.fillText("Şeffaf koruyucunun arkası", bx, by - h * 0.03);
+  const px = bx, py = by - h * 0.02;
+  cctx.fillStyle = "#123c34";
+  cctx.fillRect(bx + bw * 0.08, by - h * 0.09, bw * 0.28, h * 0.045);
+  for (let i = 0; i < 5; i++){
+    cctx.fillStyle = `rgba(80,40,160,${0.3 + parlak})`;
+    cctx.fillRect(bx + bw * 0.1 + i * bw * 0.05, by - h * 0.082, bw * 0.04, h * 0.03);
+  }
+}
+function cizGrafik(){
+  const w = grafik.width, h = grafik.height;
+  gctx.clearRect(0, 0, w, h);
+  gctx.fillStyle = "#06282e";
+  gctx.fillRect(0, 0, w, h);
+  const ciz = (anahtar, renk) => {
+    if (gecmis.length < 2) return;
+    const en = Math.max(...gecmis.map((p) => p[anahtar]), 0.001);
+    gctx.beginPath();
+    gecmis.forEach((p, i) => {
+      const x = (i / (gecmis.length - 1)) * (w - 16) + 8;
+      const y = h - 10 - (p[anahtar] / en) * (h - 24);
+      if (i === 0) gctx.moveTo(x, y); else gctx.lineTo(x, y);
+    });
+    gctx.strokeStyle = renk;
+    gctx.lineWidth = 2;
+    gctx.stroke();
+  };
+  ciz("w", "#7dffe2");
+  ciz("lux", "#f2b84b");
+  gctx.fillStyle = "#b7d5d2";
+  gctx.font = `${Math.round(h * 0.13)}px Segoe UI`;
+  gctx.fillText("Sarı: ışık    Turkuaz: güç", 8, 16);
+}
+function kare(){
+  const simdi = performance.now();
+  if (acik && simdi > bitis) sifirla("Süre doldu · sıfırlandı");
+  const o = olc();
+  if (acik){
+    gecmis.push({lux:o.lux, w:o.w});
+    if (gecmis.length > 80) gecmis.shift();
+    const hedef = sistem === "fan" ? 0.12 + o.w / 8 : sistem === "panjur" ? Math.min(0.92, o.lux / 1100) : 0.15;
+    if (sistem === "panjur") panjur += (hedef - panjur) * 0.08;
+    else panjur += (0.12 - panjur) * 0.08;
+    fanAci += sistem === "fan" ? 0.05 + o.w / 30 : 0.004;
+  }
+  $("lux").textContent = o.lux.toFixed(0) + " lx";
+  $("volt").textContent = o.v.toFixed(2) + " V";
+  $("akim").textContent = o.a.toFixed(3) + " A";
+  $("guc").textContent = o.w.toFixed(2) + " W";
+  if (acik){
+    const on = oneriMetni(o.lux);
+    $("oneri").innerHTML = `<strong>Yapay zekâ önerisi · ${AD[on.sistem]}</strong><br>${on.metin}`;
+    if (sistem){
+      const ayni = sistem === on.sistem;
+      $("karsilastir").innerHTML = `Senin kararın: <strong>${AD[sistem]}</strong>. Öneri: <strong>${AD[on.sistem]}</strong>. ${ayni ? "Seçimin öneriyle aynı." : "Seçimin öneriden farklı. İkisi de denenebilir; ölçüm ekranda."}`;
+    }
+    const sn = Math.max(0, Math.ceil((bitis - simdi) / 1000));
+    $("alt").textContent = `Kalan süre ${sn} sn. Fan ve panjur koruyucunun arkasında. Işık artınca voltaj, akım ve güç değişir.`;
+  } else {
+    $("oneri").textContent = "Başlat. Sonra ışık düzeyini seç. Tahmin bir öneridir.";
+  }
+  cizCephe(o);
+  cizGrafik();
+  requestAnimationFrame(kare);
+}
+$("baslat").onclick = () => { if (acik) sifirla("Sıfırlandı"); else baslat(); };
+$("isiklar").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b || !acik) return;
+  isik = b.dataset.isik;
+  $("isiklar").querySelectorAll(".btn").forEach((x) => x.classList.toggle("secili", x === b));
+};
+$("sistemler").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b || !acik) return;
+  sistem = b.dataset.sistem;
+  $("sistemler").querySelectorAll(".btn").forEach((x) => x.classList.toggle("secili", x === b));
+};
+$("yonergeBtn").onclick = () => $("yonerge").classList.remove("gizli");
+$("yonergeKapat").onclick = () => $("yonerge").classList.add("gizli");
+addEventListener("resize", olcek);
+olcek();
+requestAnimationFrame(kare);
+</script>
+</body>
+</html>

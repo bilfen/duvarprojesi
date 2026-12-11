@@ -1,0 +1,14 @@
+AKILLI BİNA
+Işıktan elektriğe
+Dikey yazı: IŞIKTAN ENERJİ
+
+Hub bilgileri
+- Fotovoltaik panel ışığı elektriğe çevirir.
+- Işık sensörü aydınlığı ölçer.
+- Işık artınca voltaj, akım ve güç değişir.
+- Yapay zekâ bu veriden enerji tahmini üretir.
+- Tahmin, bina sistemi için bir öneridir.
+- Fan ve panjur şeffaf koruyucunun arkasındadır.
+- Ölçülen değerler ekranda görünür.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilfen Akıllı Duvar Projesi — Ana sayfa</title>
+<style>
+  :root{--kagit:#f3eee6;--kart:#fffdf9;--murekkep:#1b2430;--soluk:#5c6570;--cizgi:#e2d9cc;--tugla:#b6402c;--tugla-koyu:#8d2f1f;--yesil:#1e4a3a;}
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--kagit);color:var(--murekkep);font:17px/1.5 "Segoe UI","Helvetica Neue",sans-serif;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  .sarmal{width:min(1120px,calc(100% - 32px));margin:0 auto;}
+  header.ust{background:var(--yesil);color:#f6f1e8;padding:40px 0 30px;}
+  header.ust p{margin:0;}
+  .kurum{letter-spacing:.14em;text-transform:uppercase;font-size:12px;opacity:.8;}
+  header.ust h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:8px 0 14px;font-weight:650;}
+  .ozet{max-width:46rem;color:#e7efe9;}
+  nav.moduller{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;}
+  nav.moduller a{text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;font-size:14px;}
+  nav.moduller a:hover{background:rgba(255,255,255,.12);}
+  main{padding:8px 0 64px;}
+  section>h2{font-size:28px;margin:38px 0 6px;}
+  .bolum-not{color:var(--soluk);max-width:46rem;margin:0 0 18px;}
+  .sunum{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:var(--tugla);color:#fff;border-radius:18px;padding:22px 24px;margin-top:26px;text-decoration:none;box-shadow:0 12px 30px rgba(120,40,20,.18);}
+  .sunum:hover{background:var(--tugla-koyu);}
+  .sunum h2{margin:0 0 4px;font-size:24px;}
+  .sunum p{margin:0;color:#ffe9e2;max-width:40rem;}
+  .sunum .ok{font-size:16px;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 16px;white-space:nowrap;}
+  .izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+  .kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(40,30,16,.05);transition:transform .15s,box-shadow .15s;}
+  .kart:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(40,30,16,.12);}
+  .kart a{text-decoration:none;display:block;}
+  .kart img{width:100%;height:170px;object-fit:cover;background:#ddd6cb;border-bottom:1px solid var(--cizgi);}
+  .kart-govde{padding:14px 16px 16px;}
+  .kim{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tugla);font-weight:650;}
+  .kart h3{margin:4px 0 2px;font-size:19px;line-height:1.2;}
+  .kart p{margin:0 0 10px;color:var(--soluk);font-size:14px;}
+  .ac{font-size:13px;font-weight:650;color:var(--yesil);}
+  .belgeler{display:grid;gap:12px;}
+  .belge{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:16px 18px;}
+  .belge h3{margin:0 0 3px;font-size:18px;}
+  .belge p{margin:0;color:var(--soluk);font-size:14px;}
+  .dosya-adi{font-family:Consolas,"Courier New",monospace;font-size:12px;color:#8b8175;margin-top:6px !important;word-break:break-all;}
+  .belge-dugme{display:flex;gap:8px;align-items:center;}
+  .boyut{font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums;}
+  .indir,.acik{border-radius:999px;padding:8px 16px;font-size:14px;text-decoration:none;font-weight:650;white-space:nowrap;}
+  .indir{background:var(--yesil);color:#fff;}
+  .indir:hover{background:#163a2d;}
+  .acik{border:1px solid var(--cizgi);color:var(--murekkep);}
+  .acik:hover{background:#f0e9de;}
+  .baglantilar{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;}
+  .baglantilar a{background:var(--kart);border:1px solid var(--cizgi);border-radius:999px;padding:10px 18px;text-decoration:none;font-weight:600;font-size:15px;}
+  .baglantilar a:hover{border-color:var(--tugla);color:var(--tugla);}
+  footer{border-top:1px solid var(--cizgi);padding:22px 0 40px;color:var(--soluk);font-size:14px;}
+  footer a{color:var(--yesil);}
+  @media (max-width:640px){.kart img{height:150px;}.belge{flex-direction:column;align-items:flex-start;}}
+</style>
+</head>
+<body>
+<header class="ust">
+  <div class="sarmal">
+    <p class="kurum">Bilfen · Bilişim Teknolojileri</p>
+    <h1>Akıllı Duvar Projesi</h1>
+    <p class="ozet">Duvarda çalışan on beş pano, sunum sayfası ve öğretmen dosyaları tek yerde. Uygulamalar tarayıcıda açılır. Dökümanları <strong>İndir</strong> düğmesiyle bilgisayarınıza alabilirsiniz.</p>
+    <nav class="moduller" aria-label="Bölümler">
+      <a href="#sunum">Sunum</a>
+      <a href="#panolar">Panolar</a>
+      <a href="#dokumanlar">Dökümanlar</a>
+      <a href="#dosyalar">Bütün dosyalar</a>
+    </nav>
+  </div>
+</header>
+
+<main class="sarmal">
+  <section id="sunum">
+    <a class="sunum" href="Sunum/index.html">
+      <div>
+        <h2>Sunum sayfası</h2>
+        <p>Duvarın bütün panoları, görselleri ve bağlantıları tek sayfada.</p>
+      </div>
+      <span class="ok">Sunumu aç</span>
+    </a>
+  </section>
+
+  <section id="panolar" aria-labelledby="panolar-baslik">
+    <h2 id="panolar-baslik">Çalışan panolar</h2>
+    <p class="bolum-not">Karta tıklayınca uygulama açılır. Kamera veya mikrofon izni isteyebilir.</p>
+    <div class="izgara">
+      <article class="kart">
+        <a href="Ahmet%20Gedik/Y%C3%BCz%20%C4%B0fadesi/index.html">
+          <img src="Ahmet%20Gedik/gorseller/01-Yuz-Ifadesi.jpg" alt="Yüz İfadesi panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Ahmet Gedik</span>
+            <h3>Yüz İfadesi</h3>
+            <p>Hakkındaki gerçekler</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="Ahmet%20Gedik/Ak%C4%B1ll%C4%B1%20Bina/index.html">
+          <img src="Ahmet%20Gedik/gorseller/02-Akilli-Bina.jpg" alt="Akıllı Bina panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Ahmet Gedik</span>
+            <h3>Akıllı Bina</h3>
+            <p>Işıktan elektriğe</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="Ahmet%20Gedik/Hava%20Piyanosu/index.html">
+          <img src="Ahmet%20Gedik/gorseller/03-Hava-Piyanoso.jpg" alt="Hava Piyanosu panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Ahmet Gedik</span>
+            <h3>Hava Piyanosu</h3>
+            <p>Eşik ve kural</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="Ahmet%20Gedik/Sokoban/index.html">
+          <img src="Ahmet%20Gedik/gorseller/04-Sokoban.jpg" alt="Sokoban panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Ahmet Gedik</span>
+            <h3>Sokoban</h3>
+            <p>Örnekten öğrenir</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="Ahmet%20Gedik/Robot%20El/index.html">
+          <img src="Ahmet%20Gedik/gorseller/05-Robot-El.jpg" alt="Robot El panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Ahmet Gedik</span>
+            <h3>Robot El</h3>
+            <p>İnsandan makineye</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="Ahmet%20Gedik/Biyometrik%20Enerji/index.html">
+          <img src="Ahmet%20Gedik/gorseller/06-Biyometrik-Enerji.jpg" alt="Biyometrik Enerji panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Ahmet Gedik</span>
+            <h3>Biyometrik Enerji</h3>
+            <p>Görünmeyen ışınım</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="Ahmet%20Gedik/Mars%20Seras%C4%B1/index.html">
+          <img src="Ahmet%20Gedik/gorseller/07-Mars-Serasi.jpg" alt="Mars Serası panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Ahmet Gedik</span>
+            <h3>Mars Serası</h3>
+            <p>Karar insanda kalır</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="Ahmet%20Gedik/Tasar%C4%B1m%20%C3%87emberi/index.html">
+          <img src="Ahmet%20Gedik/gorseller/08-Tasarim-Cemberi.jpg" alt="Tasarım Çemberi panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Ahmet Gedik</span>
+            <h3>Tasarım Çemberi</h3>
+            <p>Tasarım bir döngüdür</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/DANS%20ET/index.html">
+          <img src="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/DANS%20ET/Panel_Robotla-Dans-Et_duz-tasarim.jpg" alt="Robotla Dans Et! panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Zeynep Kübra Çakır</span>
+            <h3>Robotla Dans Et!</h3>
+            <p>Kamera dansını izler, Robo eşlik eder</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/F%C4%B0L%C4%B0Z%20ORMANI/index.html">
+          <img src="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/F%C4%B0L%C4%B0Z%20ORMANI/Panel_Filiz-Ormani_duz-tasarim.jpg" alt="Filiz Ormanı panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Zeynep Kübra Çakır</span>
+            <h3>Filiz Ormanı</h3>
+            <p>Filizleri büyüt</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/G%C3%96LGE%20T%C4%B0YATROSU/index.html">
+          <img src="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/G%C3%96LGE%20T%C4%B0YATROSU/Panel_Golge-Tiyatrosu_montaj.jpg" alt="Gölge Tiyatrosu panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Zeynep Kübra Çakır</span>
+            <h3>Gölge Tiyatrosu</h3>
+            <p>Ellerinle gölge oynat</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/HAVA%20P%C4%B0YANOSU/index.html">
+          <img src="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/HAVA%20P%C4%B0YANOSU/Panel_Hava-Piyanosu_montaj.jpg" alt="Hava Piyanosu panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Zeynep Kübra Çakır</span>
+            <h3>Hava Piyanosu</h3>
+            <p>Havada çal, notayı duy</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/R%C4%B0T%C4%B0M%20DUVARI/index.html">
+          <img src="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/R%C4%B0T%C4%B0M%20DUVARI/Panel_Ritim-Duvari_montaj.jpg" alt="Ritim Duvarı panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Zeynep Kübra Çakır</span>
+            <h3>Ritim Duvarı</h3>
+            <p>Hareketle ritim kur</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/YZ%20SEN%20E%C4%9E%C4%B0T/index.html">
+          <img src="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/YZ%20SEN%20E%C4%9E%C4%B0T/Panel_Yapay-Zekayi-Sen-Egit_montaj.jpg" alt="Yapay Zekâyı Sen Eğit panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Zeynep Kübra Çakır</span>
+            <h3>Yapay Zekâyı Sen Eğit</h3>
+            <p>Örnek ver, modeli eğit</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+      <article class="kart">
+        <a href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/Y%C3%9CZ%20%C4%B0FADES%C4%B0/index.html">
+          <img src="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/Y%C3%9CZ%20%C4%B0FADES%C4%B0/Panel_Yuz-Ifadesi_montaj.jpg" alt="Yüz İfadesi panosu" loading="lazy">
+          <div class="kart-govde">
+            <span class="kim">Zeynep Kübra Çakır</span>
+            <h3>Yüz İfadesi</h3>
+            <p>Noktalar sayıya döner</p>
+            <span class="ac">Uygulamayı aç</span>
+          </div>
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <section id="dokumanlar" aria-labelledby="belge-baslik">
+    <h2 id="belge-baslik">Dökümanlar</h2>
+    <p class="bolum-not">Öğretmenlerin hazırladığı belgeler. <strong>İndir</strong> düğmesi dosyayı bilgisayarınıza kaydeder.</p>
+    <div class="belgeler">
+      <article class="belge">
+        <div>
+          <h3>Genel bilgi belgesi</h3>
+          <p>Duvardaki panoların genel bilgisi. PDF dosyası.</p>
+          <p class="dosya-adi">DUVAR PROJESİ  ile ilgili genel bilgi.pdf</p>
+        </div>
+        <div class="belge-dugme">
+          <span class="boyut">42,3 MB</span>
+          <a class="indir" href="DUVAR%20PROJESI%CC%87%20%20ile%20ilgili%20genel%20bilgi.pdf" download>İndir</a>
+          <a class="acik" href="DUVAR%20PROJESI%CC%87%20%20ile%20ilgili%20genel%20bilgi.pdf" target="_blank" rel="noopener">Görüntüle</a>
+        </div>
+      </article>
+      <article class="belge">
+        <div>
+          <h3>Ufuk Şahin — Akıllı Duvar Projesi</h3>
+          <p>Güncel proje dosyası. PDF dosyası.</p>
+          <p class="dosya-adi">Ufuk Şahin Bilfen Akıllı Duvar Projesi Güncel.pdf</p>
+        </div>
+        <div class="belge-dugme">
+          <span class="boyut">1,4 MB</span>
+          <a class="indir" href="Ufuk%20%C5%9Eahin%20Bilfen%20Ak%C4%B1ll%C4%B1%20Duvar%20Projesi%20G%C3%BCncel.pdf" download>İndir</a>
+          <a class="acik" href="Ufuk%20%C5%9Eahin%20Bilfen%20Ak%C4%B1ll%C4%B1%20Duvar%20Projesi%20G%C3%BCncel.pdf" target="_blank" rel="noopener">Görüntüle</a>
+        </div>
+      </article>
+      <article class="belge">
+        <div>
+          <h3>Ufuk Şahin — Forex bilgi alanları</h3>
+          <p>Görselli bilgi alanları. Word belgesi.</p>
+          <p class="dosya-adi">Ufuk Şahin  Forex_Bilgi_Alanlari_Gorselli_Guncel.docx</p>
+        </div>
+        <div class="belge-dugme">
+          <span class="boyut">13,1 MB</span>
+          <a class="indir" href="Ufuk%20%C5%9Eahin%20%20Forex_Bilgi_Alanlari_Gorselli_Guncel.docx" download>İndir</a>
+          <a class="acik" href="Ufuk%20%C5%9Eahin%20%20Forex_Bilgi_Alanlari_Gorselli_Guncel.docx" target="_blank" rel="noopener">Görüntüle</a>
+        </div>
+      </article>
+      <article class="belge">
+        <div>
+          <h3>Celale Esra Algan — Forex bilgi alanları</h3>
+          <p>Görselli bilgi alanları. Word belgesi.</p>
+          <p class="dosya-adi">Celale Esra Algan -Forex_Bilgi_Alanlari_Gorselli_Guncel.docx</p>
+        </div>
+        <div class="belge-dugme">
+          <span class="boyut">17,8 MB</span>
+          <a class="indir" href="Celale%20Esra%20Algan%20-Forex_Bilgi_Alanlari_Gorselli_Guncel.docx" download>İndir</a>
+          <a class="acik" href="Celale%20Esra%20Algan%20-Forex_Bilgi_Alanlari_Gorselli_Guncel.docx" target="_blank" rel="noopener">Görüntüle</a>
+        </div>
+      </article>
+      <article class="belge">
+        <div>
+          <h3>Emine Sude Tuncer — Duvar projesi</h3>
+          <p>Yedi durak için kısa duvar metinleri. Word belgesi.</p>
+          <p class="dosya-adi">EMİNE SUDE TUNCER Duvar projesi.docx</p>
+        </div>
+        <div class="belge-dugme">
+          <span class="boyut">8 KB</span>
+          <a class="indir" href="EM%C4%B0NE%20SUDE%20TUNCER%20Duvar%20projesi.docx" download>İndir</a>
+          <a class="acik" href="EM%C4%B0NE%20SUDE%20TUNCER%20Duvar%20projesi.docx" target="_blank" rel="noopener">Görüntüle</a>
+        </div>
+      </article>
+      <article class="belge">
+        <div>
+          <h3>Duvar projesi tanıtımı</h3>
+          <p>Tanıtım dosyası. PDF dosyası.</p>
+          <p class="dosya-adi">Duvar-Projesi-Tanitim.pdf</p>
+        </div>
+        <div class="belge-dugme">
+          <span class="boyut">2,6 MB</span>
+          <a class="indir" href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/Duvar-Projesi-Tanitim.pdf" download>İndir</a>
+          <a class="acik" href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/Duvar-Projesi-Tanitim.pdf" target="_blank" rel="noopener">Görüntüle</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="dosyalar" aria-labelledby="dosya-baslik">
+    <h2 id="dosya-baslik">Bütün dosyalar</h2>
+    <p class="bolum-not">Klasördeki her dosya GitHub deposunda durur. Tek tek açabilir veya hepsini ZIP olarak indirebilirsiniz.</p>
+    <div class="baglantilar">
+      <a href="https://github.com/bilfen/duvarprojesi" target="_blank" rel="noopener">GitHub deposu</a>
+      <a href="https://github.com/bilfen/duvarprojesi/archive/refs/heads/main.zip">Bütün dosyaları indir (ZIP)</a>
+      <a href="ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/T%C3%9CM%20DUVAR%20%C3%96RNEK%20G%C3%96RSEL/">Duvar örnek görselleri</a>
+      <a href="Ahmet%20Gedik/gorseller/">Pano görselleri</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="sarmal">Bilfen Akıllı Duvar Projesi · <a href="https://github.com/bilfen/duvarprojesi">github.com/bilfen/duvarprojesi</a></div>
+</footer>
+</body>
+</html>

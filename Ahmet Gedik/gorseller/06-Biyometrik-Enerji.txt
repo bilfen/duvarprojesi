@@ -1,0 +1,14 @@
+BİYOMETRİK ENERJİ
+Görünmeyen ışınım
+Dikey yazı: GÖRÜNMEYEN IŞINIM
+
+Hub bilgileri
+- Vücut, gözün görmediği kızılötesi yayar.
+- IR sensör bu ışınımı sayıya çevirir.
+- Sayı eşiğe gelince dijital tepki oluşur.
+- Algılamak, enerji üretmek değildir.
+- Sensör ısıyı görür, kimlik çıkarmaz.
+- Yüz okunmaz.
+- Görüntü kaydedilmez.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.

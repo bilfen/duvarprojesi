@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilfen Akıllı Duvar — Sunum</title>
+<style>
+  :root {
+    --kagit: #f3eee6;
+    --kart: #fffdf9;
+    --murekkep: #1b2430;
+    --soluk: #5c6570;
+    --cizgi: #e2d9cc;
+    --tugla: #b6402c;
+    --tugla-koyu: #8d2f1f;
+    --yesil: #1e4a3a;
+    --krem: #f7f1e6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--kagit);
+    color: var(--murekkep);
+    font: 17px/1.5 "Segoe UI", "Helvetica Neue", sans-serif;
+  }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .sarmal { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+  header.ust {
+    background: var(--yesil);
+    color: #f6f1e8;
+    padding: 36px 0 28px;
+  }
+  header.ust p { margin: 0; }
+  .kurum { letter-spacing: .14em; text-transform: uppercase; font-size: 12px; opacity: .8; }
+  header.ust h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.05; margin: 8px 0 12px; font-weight: 650; }
+  .ozet { max-width: 44rem; color: #e7efe9; }
+  nav.moduller {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 22px;
+  }
+  nav.moduller a {
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  nav.moduller a:hover { background: rgba(255,255,255,.1); }
+  main { padding: 28px 0 64px; }
+  section > h2 {
+    font-size: 28px;
+    margin: 36px 0 8px;
+  }
+  .bolum-not { color: var(--soluk); max-width: 44rem; margin: 0 0 18px; }
+  article.pano {
+    background: var(--kart);
+    border: 1px solid var(--cizgi);
+    border-radius: 18px;
+    padding: 22px;
+    margin: 0 0 22px;
+    box-shadow: 0 10px 30px rgba(40, 30, 16, .04);
+  }
+  .pano-ust { display: flex; gap: 14px; align-items: baseline; margin-bottom: 16px; }
+  .no {
+    font-variant-numeric: tabular-nums;
+    color: var(--tugla);
+    font-weight: 700;
+    min-width: 2.2rem;
+  }
+  .pano-ust h3 { margin: 0; font-size: 26px; line-height: 1.15; }
+  .altbaslik { margin: 4px 0 0; color: var(--soluk); }
+  .govde {
+    display: grid;
+    grid-template-columns: minmax(260px, 420px) minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
+  }
+  article.duvar-foto .govde { grid-template-columns: 1fr; }
+  article.duvar-foto .linkler { max-width: 560px; }
+  figure { margin: 0; }
+  figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background: #ddd6cb;
+    border: 1px solid var(--cizgi);
+  }
+  figcaption { color: var(--soluk); font-size: 13px; margin-top: 8px; }
+  .linkler { display: grid; gap: 8px; margin-top: 12px; }
+  a.uygulama {
+    display: grid;
+    gap: 1px;
+    text-decoration: none;
+    background: var(--tugla);
+    color: white;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  a.uygulama:hover { background: var(--tugla-koyu); }
+  a.uygulama .kim { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+  a.uygulama .ad { font-weight: 650; }
+  a.uygulama .nerede { font-size: 13px; opacity: .9; }
+  h4 { margin: 0 0 8px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--soluk); }
+  ul.kisiler { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+  ul.kisiler li {
+    background: var(--krem);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  ul.kisiler strong { display: block; }
+  ul.kisiler span { color: var(--soluk); font-size: 15px; }
+  details.hub {
+    border: 1px solid var(--cizgi);
+    border-radius: 12px;
+    background: #fff;
+  }
+  details.hub summary {
+    cursor: pointer;
+    padding: 12px 14px;
+    font-weight: 650;
+    list-style: none;
+  }
+  details.hub summary::-webkit-details-marker { display: none; }
+  details.hub summary::before { content: "▸ "; color: var(--tugla); }
+  details.hub[open] summary::before { content: "▾ "; }
+  .yazi { padding: 0 16px 16px; max-width: 40rem; }
+  .yazi .slogan {
+    font-family: Georgia, "Palatino Linotype", serif;
+    letter-spacing: .08em;
+    font-size: 13px;
+    color: var(--tugla);
+    margin: 0 0 10px;
+  }
+  .yazi p {
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 19px;
+    line-height: 1.55;
+    margin: 0 0 10px;
+  }
+  .eslesme { display: grid; gap: 14px; margin-top: 16px; }
+  .es {
+    display: grid;
+    grid-template-columns: minmax(220px, 460px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    background: var(--krem);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .es.yalniz { grid-template-columns: 1fr; }
+  .es img { width: 100%; height: auto; border-radius: 10px; background: #fff; border: 1px solid var(--cizgi); }
+  .es h4 { text-transform: none; letter-spacing: 0; color: var(--murekkep); font-size: 18px; margin: 0 0 8px; }
+  .es p { margin: 0 0 8px; }
+  .hero { margin: 0; }
+  .hero img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--cizgi); background: #ddd6cb; }
+  .belgeler { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .belge {
+    background: var(--kart);
+    border: 1px solid var(--cizgi);
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+  .belge h3 { margin: 0 0 6px; }
+  .belge p { margin: 0; color: var(--soluk); }
+  footer {
+    border-top: 1px solid var(--cizgi);
+    color: var(--soluk);
+    padding: 18px 0 36px;
+    font-size: 14px;
+  }
+  :focus-visible { outline: 3px solid var(--tugla); outline-offset: 3px; }
+  @media (max-width: 860px) {
+    .govde, .belgeler, .es { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="ust">
+  <div class="sarmal">
+    <p class="kurum">Bilfen · İnsan-Makine Deneyim Laboratuvarı</p>
+    <h1>Akıllı Duvar sunumu</h1>
+    <p class="ozet">Her pano kendi görseli, hazırlayan kişi, kullanılan program ve çalışan uygulamasıyla durur. Hub bilgileri düğmesi panodaki cümleleri yazı olarak açar.</p>
+    <nav class="moduller" aria-label="Panolar">
+      <a href="#yuz">1 Yüz</a>
+      <a href="#bina">2 Bina</a>
+      <a href="#piyano">3 Piyano</a>
+      <a href="#sokoban">4 Sokoban</a>
+      <a href="#robot">5 Robot</a>
+      <a href="#biyo">6 Biyometrik</a>
+      <a href="#mars">7 Mars</a>
+      <a href="#tasarim">8 Tasarım</a>
+      <a href="#diger">Diğer panolar</a>
+      <a href="#ufuk">Ufuk</a>
+    </nav>
+  </div>
+</header>
+
+<main class="sarmal">
+  <section aria-labelledby="guncel-baslik">
+    <h2 id="guncel-baslik">Güncel sekiz pano</h2>
+    <p class="bolum-not">Kiosk yazılımları Ahmet Gedik klasöründedir. Yüz ve Hava panolarında Ufuk Şahin’in Duvar 5 görseli durur. Hub cümleleri bu panoların metin dosyalarındandır. Bağlantı, sayfası açılan uygulamalara konmuştur.</p>
+
+    <article class="pano duvar-foto" id="yuz">
+      <div class="pano-ust">
+        <span class="no">01</span>
+        <div>
+          <h3>Yüz İfadesi Analizi</h3>
+          <p class="altbaslik">Hakkındaki gerçekler</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img class="pano" src="ufuk/duvar5-yuz-yz-hava.jpeg" alt="Ufuk Şahin’in Duvar 5 görseli: Yüz İfadesi, Yapay Zekâyı Sen Eğit ve Hava Piyanosu">
+          <figcaption>Ufuk Şahin. Duvar 5: Yüz İfadesi, Yapay Zekâyı Sen Eğit ve Hava Piyanosu.</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="../Ahmet%20Gedik/Y%C3%BCz%20%C4%B0fadesi/index.html">
+              <span class="kim">Ahmet Gedik</span>
+              <span class="ad">Yüz İfadesi kiosku</span>
+              <span class="nerede">Bu bilgisayar</span>
+            </a>
+            <a class="uygulama" href="https://bilfen.github.io/ifade/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Yüz İfadesi Analizi</span>
+              <span class="nerede">bilfen.github.io/ifade</span>
+            </a>
+            <a class="uygulama" href="../ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/Y%C3%9CZ%20%C4%B0FADES%C4%B0/index.html">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Yüz İfadesi, bilgisayardaki sürüm</span>
+              <span class="nerede">Kendi klasörü</span>
+            </a>
+            <a class="uygulama" href="https://celalealgan.github.io/yuz_ifade_analizi/modules/01-yuz-ifadesi/index.html" target="_blank" rel="noopener">
+              <span class="kim">Celale Esra Algan</span>
+              <span class="ad">Yüz İfadesi Analizi</span>
+              <span class="nerede">celalealgan.github.io</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ufuk Şahin</strong><span>Duvar 5 görselini hazırladı. Dosya Gemini görseli.</span></li>
+            <li><strong>Ahmet Gedik</strong><span>Kiosk: HTML, CSS, JavaScript, MediaPipe Face Mesh.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>HTML, CSS, JavaScript, MediaPipe Tasks Vision. Sayfa GitHub Pages üzerinde yayında.</span></li>
+            <li><strong>Celale Esra Algan</strong><span>HTML sayfası GitHub Pages üzerinde. Ayrıca Microsoft Word belgesi var.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Hub bilgileri</summary>
+            <div class="yazi">
+              <p class="slogan">YÜZÜN SAYILARLA DİLİ</p>
+              <p>Kamera kaş, göz ve ağız noktalarını ölçer.</p>
+              <p>Görüntü piksellerden oluşan sayıdır.</p>
+              <p>Noktalar üç boyutlu bir yüz haritası kurar.</p>
+              <p>Gülümseme, kaş, göz ve ağız ayrı göstergedir.</p>
+              <p>Model bir olasılık üretir.</p>
+              <p>Tahmin, hissedilen duygu değildir.</p>
+              <p>Ekranda fotoğraf değil, nokta haritası görünür.</p>
+              <p>Noktalar sayıya, sayılar bir tahmine döner.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="bina">
+      <div class="pano-ust">
+        <span class="no">02</span>
+        <div>
+          <h3>Akıllı Bina</h3>
+          <p class="altbaslik">Işıktan elektriğe</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="../Ahmet%20Gedik/gorseller/02-Akilli-Bina.jpg" alt="Akıllı bina panosunun koridor fotoğrafı">
+          <figcaption>Pano görseli</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="../Ahmet%20Gedik/Ak%C4%B1ll%C4%B1%20Bina/index.html">
+              <span class="kim">Ahmet Gedik</span>
+              <span class="ad">Akıllı Bina kiosku</span>
+              <span class="nerede">Bu bilgisayar</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ahmet Gedik</strong><span>Pano görseli: Grok Imagine. Kiosk: HTML, CSS, JavaScript.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Hub bilgileri</summary>
+            <div class="yazi">
+              <p class="slogan">IŞIKTAN ENERJİ</p>
+              <p>Fotovoltaik panel ışığı elektriğe çevirir.</p>
+              <p>Işık sensörü aydınlığı ölçer.</p>
+              <p>Işık artınca voltaj, akım ve güç değişir.</p>
+              <p>Yapay zekâ bu veriden enerji tahmini üretir.</p>
+              <p>Tahmin, bina sistemi için bir öneridir.</p>
+              <p>Fan ve panjur şeffaf koruyucunun arkasındadır.</p>
+              <p>Ölçülen değerler ekranda görünür.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano duvar-foto" id="piyano">
+      <div class="pano-ust">
+        <span class="no">03</span>
+        <div>
+          <h3>Hava Piyanosu</h3>
+          <p class="altbaslik">Eşik ve kural</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="ufuk/duvar5-yuz-yz-hava.jpeg" alt="Ufuk Şahin’in Duvar 5 görseli: Yüz İfadesi, Yapay Zekâyı Sen Eğit ve Hava Piyanosu">
+          <figcaption>Ufuk Şahin. Duvar 5: Yüz İfadesi, Yapay Zekâyı Sen Eğit ve Hava Piyanosu.</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="../Ahmet%20Gedik/Hava%20Piyanosu/index.html">
+              <span class="kim">Ahmet Gedik</span>
+              <span class="ad">Hava Piyanosu kiosku</span>
+              <span class="nerede">Bu bilgisayar</span>
+            </a>
+            <a class="uygulama" href="https://bilfen.github.io/hava-piyanosu/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Hava Piyanosu</span>
+              <span class="nerede">bilfen.github.io/hava-piyanosu</span>
+            </a>
+            <a class="uygulama" href="../ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/HAVA%20P%C4%B0YANOSU/index.html">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Hava Piyanosu, bilgisayardaki sürüm</span>
+              <span class="nerede">Kendi klasörü</span>
+            </a>
+            <a class="uygulama" href="https://celalealgan.github.io/hava_piyanosu/" target="_blank" rel="noopener">
+              <span class="kim">Celale Esra Algan</span>
+              <span class="ad">Hava Piyanosu</span>
+              <span class="nerede">celalealgan.github.io</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ufuk Şahin</strong><span>Duvar 5 görselini hazırladı. Dosya Gemini görseli.</span></li>
+            <li><strong>Ahmet Gedik</strong><span>Kiosk: HTML, CSS, JavaScript, MediaPipe Hands, Web Audio.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>HTML, CSS, JavaScript. Sayfada Arduino seri satırı vardır: D ve santimetre değerleri.</span></li>
+            <li><strong>Celale Esra Algan</strong><span>HTML sayfası GitHub Pages üzerinde.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Hub bilgileri</summary>
+            <div class="yazi">
+              <p class="slogan">EŞİK VE KURAL</p>
+              <p>Her tuşun hizasında bir mesafe sensörü vardır.</p>
+              <p>Sensör, dönen sinyali santimetreye çevirir.</p>
+              <p>Eşik, davranışı değiştiren sınırdır.</p>
+              <p>Mesafe eşikten küçükse nota çalar.</p>
+              <p>Aynı mesafe her zaman aynı notayı üretir.</p>
+              <p>Düzen kural tabanlıdır, yapay zekâ kullanmaz.</p>
+              <p>Ekran dokunmatik değildir.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="sokoban">
+      <div class="pano-ust">
+        <span class="no">04</span>
+        <div>
+          <h3>Makine Öğrenmesiyle Sokoban</h3>
+          <p class="altbaslik">Örnekten öğrenir</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="../Ahmet%20Gedik/gorseller/04-Sokoban.jpg" alt="Sokoban panosunun koridor fotoğrafı">
+          <figcaption>Pano görseli</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="../Ahmet%20Gedik/Sokoban/index.html">
+              <span class="kim">Ahmet Gedik</span>
+              <span class="ad">Sokoban kiosku</span>
+              <span class="nerede">Bu bilgisayar</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ahmet Gedik</strong><span>Pano görseli: Grok Imagine. Kiosk: HTML, CSS, JavaScript, MediaPipe Hands. Model sayfanın içinde, el örneklerinden öğrenir.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Hub bilgileri</summary>
+            <div class="yazi">
+              <p class="slogan">VERİ MODELİ BELİRLER</p>
+              <p>Model, el hareketi örneklerinden öğrenir.</p>
+              <p>Her hareket için birçok örnek gerekir.</p>
+              <p>Çeşitli örnekler tanımayı güçlendirir.</p>
+              <p>Az ve tek tip veri yanlılık yaratır.</p>
+              <p>Güven skoru kanıt değildir.</p>
+              <p>Yeni kişide eski örnekler yanıltabilir.</p>
+              <p>Sınırlı veri başka elde hareketi kaçırır.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="robot">
+      <div class="pano-ust">
+        <span class="no">05</span>
+        <div>
+          <h3>İnsan-Robot Etkileşimi</h3>
+          <p class="altbaslik">İnsandan makineye</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="../Ahmet%20Gedik/gorseller/05-Robot-El.jpg" alt="Robot el panosunun koridor fotoğrafı">
+          <figcaption>Pano görseli</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="../Ahmet%20Gedik/Robot%20El/index.html">
+              <span class="kim">Ahmet Gedik</span>
+              <span class="ad">Robot El kiosku</span>
+              <span class="nerede">21 nokta robot elin eklemlerine gider. Bu bilgisayar.</span>
+            </a>
+            <a class="uygulama" href="https://bilfen.github.io/robotkol/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Robot Kol</span>
+              <span class="nerede">Açık el kolu gezdirir, yumruk kıskacı kapatır, küpler renk kutularına konur. bilfen.github.io/robotkol</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ahmet Gedik</strong><span>Pano görseli: Grok Imagine. Robot El kiosku: HTML, CSS, JavaScript, MediaPipe Hands.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>Robot Kol sayfası: HTML, CSS, JavaScript. Sayfada ters kinematik ve Arduino servo satırı vardır: K, omuz, dirsek, kıskaç.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Hub bilgileri</summary>
+            <div class="yazi">
+              <p class="slogan">HAREKET SAYIYA DÖNÜŞÜR</p>
+              <p>Kamera elde 21 referans noktası bulur.</p>
+              <p>Fiziksel hareket sayılara dönüşür.</p>
+              <p>Sayılar robot elin eklemlerini çalıştırır.</p>
+              <p>Sayılar yeniden fiziksel harekete döner.</p>
+              <p>Gecikme kopyayı geri bırakır.</p>
+              <p>Mekanik sınır her açıyı kopyalamaz.</p>
+              <p>Ekranda fotoğraf değil, nokta haritası görünür.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="biyo">
+      <div class="pano-ust">
+        <span class="no">06</span>
+        <div>
+          <h3>Biyometrik Enerji Aktivasyonu</h3>
+          <p class="altbaslik">Görünmeyen ışınım</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="../Ahmet%20Gedik/gorseller/06-Biyometrik-Enerji.jpg" alt="Biyometrik enerji panosunun koridor fotoğrafı">
+          <figcaption>Pano görseli</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="../Ahmet%20Gedik/Biyometrik%20Enerji/index.html">
+              <span class="kim">Ahmet Gedik</span>
+              <span class="ad">Biyometrik Enerji kiosku</span>
+              <span class="nerede">Bu bilgisayar</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ahmet Gedik</strong><span>Pano görseli: Grok Imagine. Kiosk: HTML, CSS, JavaScript. İsteğe bağlı kamera yalnızca ısıya benzer bir sayı okur.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Hub bilgileri</summary>
+            <div class="yazi">
+              <p class="slogan">GÖRÜNMEYEN IŞINIM</p>
+              <p>Vücut, gözün görmediği kızılötesi yayar.</p>
+              <p>IR sensör bu ışınımı sayıya çevirir.</p>
+              <p>Sayı eşiğe gelince dijital tepki oluşur.</p>
+              <p>Algılamak, enerji üretmek değildir.</p>
+              <p>Sensör ısıyı görür, kimlik çıkarmaz.</p>
+              <p>Yüz okunmaz.</p>
+              <p>Görüntü kaydedilmez.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="mars">
+      <div class="pano-ust">
+        <span class="no">07</span>
+        <div>
+          <h3>Astrobotanik ve Mars Serası</h3>
+          <p class="altbaslik">Karar insanda</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="../Ahmet%20Gedik/gorseller/07-Mars-Serasi.jpg" alt="Mars serası panosunun koridor fotoğrafı">
+          <figcaption>Pano görseli</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="../Ahmet%20Gedik/Mars%20Seras%C4%B1/index.html">
+              <span class="kim">Ahmet Gedik</span>
+              <span class="ad">Mars Serası kiosku</span>
+              <span class="nerede">Zeytin, marul ve turp. Tahmini öğrenci değerlendirir. Bu bilgisayar.</span>
+            </a>
+            <a class="uygulama" href="https://bilfen.github.io/astrobotanik/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Astrobotanik</span>
+              <span class="nerede">Üç marul saksısı, ışık, su ve 21 günlük deney. bilfen.github.io/astrobotanik</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ahmet Gedik</strong><span>Pano görseli: Grok Imagine. Mars Serası kiosku: HTML, CSS, JavaScript.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>Astrobotanik sayfası: HTML, CSS, JavaScript. GitHub Pages üzerinde yayında.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Hub bilgileri</summary>
+            <div class="yazi">
+              <p class="slogan">KARAR İNSANDA KALIR</p>
+              <p>Yapay zekâ bitkiyi tanır ve yanılabilir.</p>
+              <p>Tahmin bir olasılıktır, Marul %87 gibi.</p>
+              <p>Kamera yalnızca bitki modelini tarar.</p>
+              <p>Yüz görüntülenmez, görüntü kaydedilmez.</p>
+              <p>Su, ışık, alan ve süre sınırlıdır.</p>
+              <p>Sistem önerir ve belirsizliğini gösterir.</p>
+              <p>Son karar öğrencinindir.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="tasarim">
+      <div class="pano-ust">
+        <span class="no">08</span>
+        <div>
+          <h3>Tasarım Çemberi</h3>
+          <p class="altbaslik">Döngüsel süreç</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="../Ahmet%20Gedik/gorseller/08-Tasarim-Cemberi.jpg" alt="Tasarım çemberi panosunun koridor fotoğrafı">
+          <figcaption>Pano görseli</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="../Ahmet%20Gedik/Tasar%C4%B1m%20%C3%87emberi/index.html">
+              <span class="kim">Ahmet Gedik</span>
+              <span class="ad">Tasarım Çemberi kiosku</span>
+              <span class="nerede">Bu bilgisayar</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ahmet Gedik</strong><span>Pano görseli: Grok Imagine. Kiosk: HTML, CSS, JavaScript.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Hub bilgileri</summary>
+            <div class="yazi">
+              <p class="slogan">TASARIM BİR DÖNGÜDÜR</p>
+              <p>Tasarım bir ihtiyaçtan başlar.</p>
+              <p>Süreç döngüdür: tanımla, üret, planla, test et.</p>
+              <p>Testten sonra ok yeniden başa döner.</p>
+              <p>İlk deneme bitmiş ürün değildir.</p>
+              <p>Başarısız test sonraki tur için veridir.</p>
+              <p>Çözüm güvenlik ve sürdürülebilirlikle de ölçülür.</p>
+              <p>Prototip, deneme aracıdır.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="diger" aria-labelledby="diger-baslik">
+    <h2 id="diger-baslik">Zeynep Kübra Çakır — diğer panolar</h2>
+    <p class="bolum-not">Bu etkinliklerin duvar görsellerini Ufuk Şahin hazırladı. Duvar 5’te Yapay Zekâyı Sen Eğit, Duvar 4’te Dans ve Gölge, Duvar 3’te Filiz ve Ritim duruyor. Uygulamalar Zeynep Kübra Çakır’ın sayfalarıdır.</p>
+
+    <article class="pano duvar-foto" id="yz">
+      <div class="pano-ust">
+        <span class="no">·</span>
+        <div>
+          <h3>Yapay Zekâyı Sen Eğit</h3>
+          <p class="altbaslik">Nesne tanıtma</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="ufuk/duvar5-yuz-yz-hava.jpeg" alt="Ufuk Şahin’in Duvar 5 görseli: Yüz İfadesi, Yapay Zekâyı Sen Eğit ve Hava Piyanosu">
+          <figcaption>Ufuk Şahin. Duvar 5: Yüz İfadesi, Yapay Zekâyı Sen Eğit ve Hava Piyanosu.</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="https://bilfen.github.io/yz-egit/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Yapay Zekâyı Sen Eğit</span>
+              <span class="nerede">bilfen.github.io/yz-egit</span>
+            </a>
+            <a class="uygulama" href="../ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/YZ%20SEN%20E%C4%9E%C4%B0T/index.html">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Bilgisayardaki sürüm</span>
+              <span class="nerede">Kendi klasörü</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ufuk Şahin</strong><span>Duvar 5 görselini hazırladı. Dosya Gemini görseli.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>HTML, CSS, JavaScript, MediaPipe Tasks Vision.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Bilgi</summary>
+            <div class="yazi">
+              <p>Model, gördüğü örneklerden öğrenir.</p>
+              <p>Az örnekle sık yanılır.</p>
+              <p>Yalnızca eğitildiği sınıfları bilir.</p>
+              <p>Görüntü kaydedilmez. Sayfa kapanınca öğrenilenler silinir.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano duvar-foto" id="dans">
+      <div class="pano-ust">
+        <span class="no">·</span>
+        <div>
+          <h3>Robotla Dans Et</h3>
+          <p class="altbaslik">Vücut noktaları</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="ufuk/duvar4-dans-golge.jpeg" alt="Ufuk Şahin’in Duvar 4 görseli: Robotla Dans Et ve Gölge Tiyatrosu">
+          <figcaption>Ufuk Şahin. Duvar 4: Robotla Dans Et ve Gölge Tiyatrosu.</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="https://bilfen.github.io/danset/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Robotla Dans Et</span>
+              <span class="nerede">bilfen.github.io/danset</span>
+            </a>
+            <a class="uygulama" href="../ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/DANS%20ET/index.html">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Bilgisayardaki sürüm</span>
+              <span class="nerede">Kendi klasörü</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ufuk Şahin</strong><span>Duvar 4 görselini hazırladı. Dosya Gemini görseli.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>HTML, CSS, JavaScript, MediaPipe Pose Landmarker.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Bilgi</summary>
+            <div class="yazi">
+              <p>Kamera dans eden kişinin vücudunu görür.</p>
+              <p>Yerel sayfa vücut noktalarını MediaPipe Pose Landmarker ile okur.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano duvar-foto" id="golge">
+      <div class="pano-ust">
+        <span class="no">·</span>
+        <div>
+          <h3>Gölge Tiyatrosu</h3>
+          <p class="altbaslik">Perde ve ayrıştırma</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="ufuk/duvar4-dans-golge.jpeg" alt="Ufuk Şahin’in Duvar 4 görseli: Robotla Dans Et ve Gölge Tiyatrosu">
+          <figcaption>Ufuk Şahin. Duvar 4: Robotla Dans Et ve Gölge Tiyatrosu.</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="https://bilfen.github.io/golge-tiyatrosu/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Gölge Tiyatrosu</span>
+              <span class="nerede">bilfen.github.io/golge-tiyatrosu</span>
+            </a>
+            <a class="uygulama" href="../ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/G%C3%96LGE%20T%C4%B0YATROSU/index.html">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Bilgisayardaki sürüm</span>
+              <span class="nerede">Kendi klasörü</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ufuk Şahin</strong><span>Duvar 4 görselini hazırladı. Dosya Gemini görseli.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>HTML, CSS, JavaScript, MediaPipe Tasks Vision. Yerel sayfa kişiyi arka plandan ayıran bir bölümleyici kullanır.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Bilgi</summary>
+            <div class="yazi">
+              <p>Kamera kişiyi arka plandan ayırır.</p>
+              <p>Görüntü kaydedilmez ve hiçbir yere gönderilmez.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano duvar-foto" id="ritim">
+      <div class="pano-ust">
+        <span class="no">·</span>
+        <div>
+          <h3>Ritim Duvarı</h3>
+          <p class="altbaslik">Dokun ve çal</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="ufuk/duvar3-filiz-ritim.jpeg" alt="Ufuk Şahin’in Duvar 3 görseli: Filiz Ormanı ve Ritim Duvarı">
+          <figcaption>Ufuk Şahin. Duvar 3: Filiz Ormanı ve Ritim Duvarı.</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="https://bilfen.github.io/ritim-duvari/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Ritim Duvarı</span>
+              <span class="nerede">bilfen.github.io/ritim-duvari</span>
+            </a>
+            <a class="uygulama" href="../ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/R%C4%B0T%C4%B0M%20DUVARI/index.html">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Bilgisayardaki sürüm</span>
+              <span class="nerede">Kendi klasörü</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ufuk Şahin</strong><span>Duvar 3 görselini hazırladı. Dosya Gemini görseli.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>HTML, CSS, JavaScript, Makey Makey.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Bilgi</summary>
+            <div class="yazi">
+              <p>Makey Makey bilgisayara klavye gibi görünür.</p>
+              <p>Bir meyveye ya da folyoya dokununca ilgili tuşa basılmış olur.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano duvar-foto" id="filiz">
+      <div class="pano-ust">
+        <span class="no">·</span>
+        <div>
+          <h3>Filiz Ormanı</h3>
+          <p class="altbaslik">Odak ve sakinlik</p>
+        </div>
+      </div>
+      <div class="govde">
+        <figure>
+          <img src="ufuk/duvar3-filiz-ritim.jpeg" alt="Ufuk Şahin’in Duvar 3 görseli: Filiz Ormanı ve Ritim Duvarı">
+          <figcaption>Ufuk Şahin. Duvar 3: Filiz Ormanı ve Ritim Duvarı.</figcaption>
+          <div class="linkler">
+            <a class="uygulama" href="https://bilfen.github.io/makey-makey-odak/" target="_blank" rel="noopener">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Filiz Ormanı</span>
+              <span class="nerede">bilfen.github.io/makey-makey-odak</span>
+            </a>
+            <a class="uygulama" href="../ZEYNEP%20K%C3%9CBRA%20%C3%87AKIR%20DUVAR%20PROJES%C4%B0/DUVAR%20PROJES%C4%B0/F%C4%B0L%C4%B0Z%20ORMANI/index.html">
+              <span class="kim">Zeynep Kübra Çakır</span>
+              <span class="ad">Bilgisayardaki sürüm</span>
+              <span class="nerede">Kendi klasörü</span>
+            </a>
+          </div>
+        </figure>
+        <div>
+          <h4>Kim, hangi program</h4>
+          <ul class="kisiler">
+            <li><strong>Ufuk Şahin</strong><span>Duvar 3 görselini hazırladı. Dosya Gemini görseli.</span></li>
+            <li><strong>Zeynep Kübra Çakır</strong><span>HTML, CSS, JavaScript, Makey Makey.</span></li>
+          </ul>
+          <details class="hub">
+            <summary>Bilgi</summary>
+            <div class="yazi">
+              <p>Bu oyun beyin sinyali ölçmez.</p>
+              <p>Elin yaprakta ne kadar süre ve ne kadar sakin kaldığını ölçer.</p>
+              <p>Hiçbir veri kaydedilmez.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="ufuk" aria-labelledby="ufuk-baslik">
+    <h2 id="ufuk-baslik">Ufuk Şahin — Forex bilgi alanları</h2>
+    <p class="bolum-not">Görseller ve metinler Ufuk Şahin’in Word belgesinden alındı. Belgede üç uygulama adresi var; üçü de açılıyor ve görselin altında duruyor. Adresler Celale Esra Algan’ın GitHub Pages sayfalarına gidiyor. Çizim programının adı belgede yazılı değil. Modül 4 başlığı Akıllı Bina; altında görsel ve bağlantı yok.</p>
+
+    <article class="pano" id="ufuk-yuz">
+      <div class="pano-ust">
+        <span class="no">01</span>
+        <div>
+          <h3>Yüz İfadesi Analizi</h3>
+          <p class="altbaslik">Bilgisayarlı görü ve yapay zekâ</p>
+        </div>
+      </div>
+      <figure class="hero">
+        <img src="ufuk/yuz-pano.jpeg" alt="Ufuk Şahin belgesindeki yüz ifadesi duvar görseli">
+        <figcaption>Belgedeki duvar görseli. Konsept tasarım referansı.</figcaption>
+      </figure>
+      <div class="linkler">
+        <a class="uygulama" href="https://celalealgan.github.io/yuz_ifade_analizi/modules/01-yuz-ifadesi/index.html" target="_blank" rel="noopener">
+          <span class="kim">Belgedeki bağlantı</span>
+          <span class="ad">Yüz İfadesi Analizi</span>
+          <span class="nerede">celalealgan.github.io/yuz_ifade_analizi</span>
+        </a>
+      </div>
+      <div class="eslesme">
+        <div class="es">
+          <img src="ufuk/yuz-bilgisayarli-goru.png" alt="Nesne, hareket ve görsel özellik çizimi">
+          <div>
+            <h4>Bilgisayarlı görü nedir?</h4>
+            <p>Bilgisayarlı görü, bilgisayarların fotoğraf ve videolardaki örüntüleri analiz ederek nesneleri, hareketleri ve bazı görsel özellikleri tanımasını sağlayan yapay zekâ alanıdır.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/yuz-veri.png" alt="Görüntünün sayısal veriye dönüşmesini anlatan görsel">
+          <div>
+            <h4>Yapay zekâ görüntüyü nasıl veriye dönüştürür?</h4>
+            <p>Kamera görüntüyü alır. Görüntü piksellerden oluşan sayısal veriye dönüşür. Model bu verideki örüntüleri ve yüz üzerindeki referans noktalarını bulur.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/yuz-ogrenme.png" alt="Veri toplama, örüntü, tahmin ve hata adımlarını gösteren görsel">
+          <div>
+            <h4>Yapay zekâ nasıl öğrenir ve tahminde bulunur?</h4>
+            <p>Veri toplama ve hazırlama: modele metinler, görseller, sayılar veya sensör verileri sunulur.</p>
+            <p>Örüntüleri öğrenme: model benzerlikleri, farklılıkları ve tekrar eden özellikleri keşfeder.</p>
+            <p>Tahmin üretme: yeni veride öğrendiği örüntülerden tahmin üretir. En yüksek puan en güçlü tahmindir. Bu tahmin her zaman doğru olmayabilir.</p>
+            <p>Hatalardan öğrenme: tahminler gerçek sonuçlarla karşılaştırılır, hatalar belirlenir, ilişkiler yeniden düzenlenir.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/yuz-kullanim.png" alt="Bilgisayarlı görünün kullanıldığı alanların görseli">
+          <div>
+            <h4>Bilgisayarlı görü nerelerde kullanılır?</h4>
+            <p>Görsel verinin analiz edildiği çok farklı alanlarda kullanılabilir. Örnekler: telefon kameraları, tarım, sağlık, üretimde kalite kontrol, robotlar ve erişilebilirlik uygulamaları.</p>
+          </div>
+        </div>
+        <div class="es yalniz">
+          <div>
+            <h4>Etik</h4>
+            <p>Görüntüler insanlar, hayvanlar, bitkiler, nesneler ve mekânlar hakkında çok şey anlatabilir. Bir görüntü işlenirken şu sorular önemlidir: Görüntü hangi amaçla kullanılıyor? Kaydediliyor mu, ne kadar süre saklanıyor? Kimler erişebiliyor? Görüntüdeki kişiler ya da yerin sahipleri bundan haberdar mı?</p>
+            <p>Bilgisayarlı görü sistemleri her durumda aynı doğrulukla çalışmayabilir. Eğitim verilerinde az yer alan görünümleri, ışık koşullarını, ortamları ya da canlı türlerini daha sık yanlış tanıyabilir. Hata bir karara, gözden kaçan bir belirtiye ya da sağlam bir ürünün çöpe gitmesine dönüştüğünde zararlı sonuç doğurabilir.</p>
+            <p>Tahmin bir öneri olarak görülmelidir. Canlıları, insanları ya da önemli kararları etkileyen durumlarda son kararı, bu kararın sorumluluğunu taşıyan insanlar vermelidir.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="ufuk-hava">
+      <div class="pano-ust">
+        <span class="no">02</span>
+        <div>
+          <h3>Hava Piyanosu</h3>
+          <p class="altbaslik">Sensörler, algoritmalar ve kural tabanlı sistemler</p>
+        </div>
+      </div>
+      <figure class="hero">
+        <img src="ufuk/hava-pano.jpeg" alt="Ufuk Şahin belgesindeki hava piyanosu duvar görseli">
+        <figcaption>Belgedeki duvar görseli. Yerleşim notu: ekran dokunmatik olmamalı; her nota için ekranın alt kenarında bir mesafe sensörü bulunmalı. Önerilen ekran merkezi yaklaşık 135 cm, sensör seviyesi yaklaşık 100–110 cm. Kesin yükseklik yerinde ölçülür. Görseldeki kamera benzeri parça Hava Piyanosu’nda kullanılmaz.</figcaption>
+      </figure>
+      <div class="linkler">
+        <a class="uygulama" href="https://celalealgan.github.io/hava_piyanosu/" target="_blank" rel="noopener">
+          <span class="kim">Belgedeki bağlantı</span>
+          <span class="ad">Hava Piyanosu</span>
+          <span class="nerede">celalealgan.github.io/hava_piyanosu</span>
+        </a>
+      </div>
+      <div class="eslesme">
+        <div class="es">
+          <img src="ufuk/hava-sensor.png" alt="Sıcaklık, ışık, ses ve mesafe sensörlerini gösteren görsel">
+          <div>
+            <h4>Sensör nedir?</h4>
+            <p>Sensörler sıcaklık, ışık, ses ve mesafe gibi fiziksel büyüklükleri ölçerek veriye dönüştürür. Bu veriler zaman içinde kaydedilip analiz edilirse örüntüler ortaya çıkar. Böylece bir ortamdaki canlıların ve nesnelerin konumu, hareketi ve zamanla nasıl değiştiği hakkında bilgi elde edilebilir.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/hava-mesafe.png" alt="Mesafe sensörünün sinyal dönüşünü gösteren görsel">
+          <div>
+            <h4>Mesafe sensörü nasıl çalışır?</h4>
+            <p>Mesafe sensörleri bir nesnenin sensöre ne kadar uzak olduğunu ölçer. Bazı sensörler ışık, bazıları ses dalgalarından yararlanır. Gönderilen sinyal nesneye çarparak geri döner. Sensör, kullandığı ölçüm yöntemine göre uzaklığı hesaplar.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/hava-algoritma.png" alt="Eşik, algoritma ve kural adımlarını gösteren görsel">
+          <div>
+            <h4>Eşik, algoritma ve kural tabanlı sistem</h4>
+            <p>Bir sistemin davranışını değiştiren, önceden belirlenmiş sınır değerine eşik değeri denir. Hava Piyanosu’nda sensörün ölçtüğü mesafe bu eşikle karşılaştırılır.</p>
+            <p>Bir problemi çözmek için oluşturulan sıralı işlemlere algoritma denir. Kural tabanlı sistemler, insanlar tarafından önceden belirlenen koşullara göre çalışır. Koşullar aynı kaldığında aynı girdi aynı sonucu üretir. Kuralları insanlar belirler. Bir sistemin otomatik çalışması, onun yapay zekâ kullandığı anlamına gelmez.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/hava-kural.png" alt="Kural tabanlı sistem ile makine öğrenmesini yan yana gösteren görsel">
+          <div>
+            <h4>Kural tabanlı sistem ve makine öğrenmesi</h4>
+            <p>Kural tabanlı sistemlerde kuralları insanlar belirler. Bir sistemin otomatik çalışması, onun yapay zekâ kullandığı anlamına gelmez.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/hava-kullanim.png" alt="Sensörlerin kullanıldığı yerleri gösteren görsel">
+          <div>
+            <h4>Sensörler ve kural tabanlı sistemler nerelerde kullanılır?</h4>
+            <p>Otomatik kapılar yaklaşan kişiyi algılar. Park sensörleri engelle arasındaki mesafeyi ölçer. Temassız musluklar el algılandığında suyu açar. Sensörlü lambalar hareket algılandığında yanabilir. Termostatlar sıcaklığa göre sistemi kontrol eder. Fabrika otomasyonu ürünleri algılar ve işlemleri tetikler.</p>
+          </div>
+        </div>
+        <div class="es yalniz">
+          <div>
+            <h4>Etik</h4>
+            <p>Amaca uygunluk: sensörler belirli bir amaç doğrultusunda kullanılmalı, gereksiz veri toplanmamalıdır.</p>
+            <p>Doğruluk ve güvenilirlik: sensörlerin bir ölçüm aralığı ve hassasiyeti vardır. Hatalı ölçüm yapabileceği unutulmamalıdır.</p>
+            <p>Canlılara ve çevreye saygı: veri toplama insanlara, hayvanlara, bitkilere ve doğal yaşam alanlarına zarar vermemelidir.</p>
+            <p>Mahremiyet: kişisel veriler ve özel yaşamın gizliliği korunmalıdır. Veri güvenliği: toplanan veriler güvenli saklanmalı ve amacı dışında kullanılmamalıdır.</p>
+            <p>Sürdürülebilirlik: üretimde ve kullanımda enerji, doğal kaynak ve elektronik atık dikkate alınmalıdır. Sorumluluk: eksik veya hatalı ölçüme dayanarak karar verilmemelidir.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="ufuk-uzay">
+      <div class="pano-ust">
+        <span class="no">03</span>
+        <div>
+          <h3>Uzay Görevi: Modelini Eğit</h3>
+          <p class="altbaslik">Makine öğrenmesi ve denetimli öğrenme</p>
+        </div>
+      </div>
+      <figure class="hero">
+        <img src="ufuk/uzay-pano.jpeg" alt="Ufuk Şahin belgesindeki uzay kargosu duvar görseli">
+        <figcaption>Belgedeki duvar görseli. Konsept tasarım referansı.</figcaption>
+      </figure>
+      <div class="linkler">
+        <a class="uygulama" href="https://celalealgan.github.io/uzay_kargosu/" target="_blank" rel="noopener">
+          <span class="kim">Belgedeki bağlantı</span>
+          <span class="ad">Uzay Kargosu</span>
+          <span class="nerede">El hareketleri öğretilir, model denenir, astronot yönetilir. celalealgan.github.io/uzay_kargosu</span>
+        </a>
+      </div>
+      <div class="eslesme">
+        <div class="es yalniz">
+          <div>
+            <h4>Makine öğrenmesi nedir?</h4>
+            <p>Makine öğrenmesi, bilgisayarların örnek verilerdeki benzerlikleri ve ilişkileri kullanarak yeni veriler hakkında tahmin yapmasını sağlayan bir yapay zekâ yöntemidir.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/uzay-ogrenme.png" alt="Denetimli ve denetimsiz öğrenmeyi gösteren görsel">
+          <div>
+            <h4>Denetimli ve denetimsiz öğrenme</h4>
+            <p>Denetimli öğrenmede model, doğru cevapları belirtilmiş örneklerden öğrenir. Örneğin kedi ve köpek fotoğraflarını ayırt etmeyi öğrenebilir.</p>
+            <p>Denetimsiz öğrenmede model, etiket verilmemiş verilerdeki benzerlikleri bulur. Örneğin meyveleri renk ve şekillerine göre gruplandırabilir.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/uzay-knn.png" alt="En yakın örnekler yöntemiyle sınıf tahmini görseli">
+          <div>
+            <h4>En yakın örnekler yöntemi</h4>
+            <p>Bazı modeller yeni veriyi daha önce kaydedilmiş örneklerle karşılaştırır. En yakın örnekler yöntemi, benzer örneklerden yararlanarak sınıf tahmini yapar.</p>
+            <p>Uzay Kargosu’nda model her sınıftaki en yakın üç örneğin ortalama uzaklığını karşılaştırır. Yeni örneğe daha yakın olan sınıf daha yüksek güven skoru alabilir.</p>
+          </div>
+        </div>
+        <div class="es">
+          <img src="ufuk/uzay-guven.png" alt="Sağ, sol ve dur için örnek güven skorları">
+          <div>
+            <h4>Güven skoru ve modelin test edilmesi</h4>
+            <p>Güven skoru, modelin tahminine verdiği puandır. Yüksek skor, tahminin mutlaka doğru olduğu anlamına gelmez.</p>
+            <p>Model yeni örneklerle denenerek başarısı değerlendirilir. Bu oyunda hareket komutu için güven skorunun en az %70 olması ve hareketin kısa süre kararlı kalması gerekir.</p>
+          </div>
+        </div>
+        <div class="es yalniz">
+          <div>
+            <h4>Makine öğrenmesi nerelerde kullanılır?</h4>
+            <p>Sağlıkta tıbbi görüntülerdeki belirtileri fark etmede doktorlara destek olur. Tarımda bitki hastalıklarını belirlemeye ve ürün miktarını tahmin etmeye yardımcı olur. Ulaşımda trafik yoğunluğunu tahmin eder; sürücü destek sistemlerinde nesneleri algılayabilir.</p>
+            <p>Eğitimde öğrenme etkinlikleri önerebilir. Finansta alışılmadık para hareketlerini belirleyerek dolandırıcılık riskini araştırmaya yardımcı olur. Çevre ve iklimde hava kalitesini, sel riskini veya enerji ihtiyacını tahmin etmeye destek olur.</p>
+            <p>Bilim ve uzayda uydu görüntülerini analiz eder. Üretimde kusurlu ürünleri belirler. İletişimde istenmeyen e-postaları ayırabilir. Günlük dijital yaşamda içerik önerileri sunabilir. Erişilebilirlikte görselleri betimleyebilir. Afet ve güvenlikte olağandışı durumları belirlemeye yardımcı olabilir.</p>
+          </div>
+        </div>
+        <div class="es yalniz">
+          <div>
+            <h4>Etik</h4>
+            <p>Verilerin nasıl toplandığı, seçildiği, etiketlendiği ve kullanıldığı etik açıdan önemlidir. Modelin farklı kişiler ve koşullar altında ne kadar başarılı olduğu değerlendirilmelidir.</p>
+            <p>Veri toplama: kişisel veriler insanların mahremiyetine ve haklarına saygı gösterilerek toplanmalıdır. Veri çeşitliliği: eğitim verileri farklı insanları, grupları ve koşulları yeterince temsil etmelidir.</p>
+            <p>Veri yanlılığı: model, eğitim verilerindeki önyargıları da öğrenebilir. Veri doğruluğu: eksik, hatalı veya yanlış etiketlenmiş veriler güvenilir olmayan tahminler üretebilir.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="pano" id="ufuk-bina">
+      <div class="pano-ust">
+        <span class="no">04</span>
+        <div>
+          <h3>Akıllı Bina</h3>
+          <p class="altbaslik">Belgede yalnızca başlık var</p>
+        </div>
+      </div>
+      <p class="bolum-not">Bu başlığın altında görsel ve uygulama bağlantısı yok. Akıllı Bina kiosku güncel panolar bölümündedir.</p>
+    </article>
+  </section>
+
+  <section id="belgeler" aria-labelledby="belge-baslik">
+    <h2 id="belge-baslik">Belge çalışmaları</h2>
+    <p class="bolum-not">Emine Sude Tuncer’in belgesinde uygulama sayfası yoktur.</p>
+    <div class="belgeler">
+      <article class="belge">
+        <h3>Emine Sude Tuncer</h3>
+        <p>Microsoft Word belgesi. Yedi durak için kısa duvar bilgisi metinleri.</p>
+      </article>
+      <article class="belge">
+        <h3>Ufuk Şahin</h3>
+        <p>Forex bilgi alanları Word belgesi yukarıdaki bölümde, görselleri ve üç bağlantısıyla duruyor. Ayrı bir PDF görsel brifing de var; önceki üç duvarın müze düzenini anlatır. Brifingte bir çizim programının adı yazılı değildir.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="sarmal">Pano cümlelerinin kaynağı, klasördeki genel bilgi belgesidir. Uygulama adresleri bu sayfa yazılırken tek tek açılmıştır.</div>
+</footer>
+</body>
+</html>

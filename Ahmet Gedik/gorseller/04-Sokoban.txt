@@ -1,0 +1,14 @@
+SOKOBAN
+Örnekten öğrenir
+Dikey yazı: VERİ MODELİ BELİRLER
+
+Hub bilgileri
+- Model, el hareketi örneklerinden öğrenir.
+- Her hareket için birçok örnek gerekir.
+- Çeşitli örnekler tanımayı güçlendirir.
+- Az ve tek tip veri yanlılık yaratır.
+- Güven skoru kanıt değildir.
+- Yeni kişide eski örnekler yanıltabilir.
+- Sınırlı veri başka elde hareketi kaçırır.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.

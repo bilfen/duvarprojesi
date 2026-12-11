@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hava Piyanosu · Bilfen</title>
+<style>
+:root{
+  --k:1; --zemin:#071833; --yazi:#f3f7ff; --soluk:#b7c7ea; --vurgu:#9ec5ff; --vurgu2:#2f6fe0;
+  --cizgi:#2a4e90; --uyari:#f2b84b; --r:calc(16px * var(--k));
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi)}
+body{overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.ust{display:flex;align-items:center;gap:calc(12px * var(--k));padding:calc(10px * var(--k)) calc(16px * var(--k));background:#0c2458;border-bottom:2px solid var(--vurgu2)}
+.marka{font-weight:800;letter-spacing:.14em;font-size:calc(13px * var(--k));background:#1d4ed8;border-radius:8px;padding:6px 10px}
+h1{margin:0;font-size:calc(26px * var(--k))}
+h1 span{color:var(--vurgu);font-weight:600}
+.bos{flex:1}
+.rozet{border:1px solid var(--cizgi);border-radius:999px;padding:6px 12px;color:var(--soluk)}
+.rozet.canli{color:#dbeafe;border-color:#60a5fa}
+.rozet.uyari{color:var(--uyari);border-color:#7a5a1f}
+.btn{background:#16356f;border:1px solid #3b6ec4;border-radius:12px;padding:9px 14px;font-weight:700}
+.btn.ana{background:linear-gradient(180deg,#dbeafe,#3b82f6);color:#082046;border-color:#eff6ff}
+.sahne{display:grid;grid-template-rows:auto 1fr auto;gap:calc(8px * var(--k));padding:calc(12px * var(--k));min-height:0}
+.okuma{display:flex;justify-content:space-between;gap:12px;align-items:end}
+.buyuk{font-size:calc(32px * var(--k));font-weight:800}
+.buyuk small{display:block;font-size:calc(14px * var(--k));color:var(--uyari);font-weight:650}
+.tuslar{display:grid;grid-template-columns:repeat(8,1fr);gap:calc(8px * var(--k));min-height:0}
+.tus{background:linear-gradient(180deg,#f8fbff,#d5e2f5);color:#102046;border-radius:calc(12px * var(--k)) calc(12px * var(--k)) 6px 6px;border:1px solid #9db4d8;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(8px * var(--k));position:relative;overflow:hidden}
+.tus.siyah{background:linear-gradient(180deg,#2a3344,#111827);color:#e5e7eb;margin-bottom:28%;border-color:#0b1220}
+.tus.aktif{box-shadow:inset 0 0 0 3px #fbbf24, 0 0 24px #fbbf2488}
+.tus b,.tus span{position:relative;z-index:2;font-size:calc(16px * var(--k))}
+.cubuk{position:absolute;left:8px;right:8px;bottom:36px;height:46%;background:#0f172a33;border-radius:8px;overflow:hidden}
+.tus.siyah .cubuk{background:#ffffff22}
+.cubuk i{position:absolute;left:0;right:0;bottom:0;background:#38bdf8}
+.esik{position:absolute;left:0;right:0;height:2px;background:#fbbf24}
+.alt{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;padding:0 12px 12px;color:var(--soluk);font-size:calc(14px * var(--k))}
+.olcu{background:#0c2458;border:1px solid var(--cizgi);border-radius:12px;padding:8px 12px}
+input[type=range]{width:100%;accent-color:#60a5fa}
+#uyari{min-height:1.3em;color:#fde68a}
+video{position:absolute;width:1px;height:1px;opacity:0}
+.perde{position:fixed;inset:0;background:#020617cc;display:flex;align-items:center;justify-content:center;z-index:20}
+.perde.gizli{display:none}
+.kutu{width:min(740px,92vw);background:#0c2458;border:1px solid #93c5fd66;border-radius:18px;padding:22px}
+.kutu li,.kutu p{color:var(--soluk);line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="ust">
+    <div class="marka">BİLFEN</div>
+    <h1>Hava Piyanosu <span>Eşik ve kural</span></h1>
+    <div class="bos"></div>
+    <div class="rozet" id="durum">Demo</div>
+    <button class="btn" id="yonergeBtn" type="button">Yönerge</button>
+    <button class="btn" id="demoBtn" type="button">Demo</button>
+    <button class="btn ana" id="kameraBtn" type="button">Kamerayı aç</button>
+  </header>
+  <main class="sahne">
+    <div class="okuma">
+      <div class="buyuk" id="okuma">Mesafe — cm<small id="kural">Eşik 15 cm. Mesafe eşikten küçükse nota çalar.</small></div>
+      <div id="uyari"></div>
+    </div>
+    <div class="tuslar" id="tuslar"></div>
+    <div class="alt">
+      <div class="olcu">
+        <div>Eşik · davranışı değiştiren sınır</div>
+        <b id="esikYazi">15 cm</b>
+        <input id="esik" type="range" min="8" max="30" value="15" aria-label="Eşik santimetre">
+      </div>
+      <div class="olcu" id="not">Aynı mesafe her zaman aynı notayı üretir. Düzen kural tabanlıdır, yapay zekâ kullanmaz. Ekran dokunmatik değildir.</div>
+    </div>
+  </main>
+</div>
+<video id="video" playsinline muted></video>
+<div class="perde gizli" id="yonerge">
+  <div class="kutu">
+    <h2>Ekran yönergesi</h2>
+    <ol>
+      <li>Tuşlara dokunma. Elini tuşun önünde, havada tut.</li>
+      <li>Kamerayı aç. Elin hangi tuşun hizasında olduğunu ekran seçer.</li>
+      <li>Elin yaklaştıkça mesafe santimetresi düşer. Çubuk sarı eşiği geçince nota çalar.</li>
+      <li>Eşiği kaydır. Aynı el mesafesi, eşik değişmeden aynı notayı verir.</li>
+      <li>Demo, sensörü kendisi gezdirir. Kamera yoksa kuralı oradan izle.</li>
+    </ol>
+    <button class="btn ana" id="yonergeKapat" type="button">Kapat</button>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const NOTALAR = [
+  {ad:"Do", f:261.63, siyah:false},
+  {ad:"Re", f:293.66, siyah:false},
+  {ad:"Mi", f:329.63, siyah:false},
+  {ad:"Fa", f:349.23, siyah:false},
+  {ad:"Sol", f:392.0, siyah:false},
+  {ad:"La", f:440.0, siyah:false},
+  {ad:"Si", f:493.88, siyah:false},
+  {ad:"Do", f:523.25, siyah:false}
+];
+const tuslar = $("tuslar");
+NOTALAR.forEach((n, i) => {
+  const d = document.createElement("div");
+  d.className = "tus" + (n.siyah ? " siyah" : "");
+  d.innerHTML = `<div class="cubuk"><i></i><em class="esik"></em></div><b>${n.ad}</b><span data-cm>—</span>`;
+  d.dataset.i = i;
+  tuslar.appendChild(d);
+});
+let esik = 15;
+let canli = false;
+let eller = null;
+let el = null;
+let gonderiyor = false;
+let ses = null;
+let osc = null;
+let gain = null;
+let calan = -1;
+let sonKural = "";
+const video = $("video");
+
+function olcek(){
+  const k = Math.max(0.62, Math.min(innerWidth / 1500, innerHeight / 860));
+  document.documentElement.style.setProperty("--k", k.toFixed(3));
+}
+function sesAc(){
+  if (!ses){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ses = new AC();
+    gain = ses.createGain();
+    gain.gain.value = 0.0001;
+    gain.connect(ses.destination);
+  }
+  return ses.resume();
+}
+function sustur(){
+  if (!gain || calan < 0) { calan = -1; return; }
+  gain.gain.setTargetAtTime(0.0001, ses.currentTime, 0.03);
+  if (osc){ const eski = osc; eski.stop(ses.currentTime + 0.08); osc = null; }
+  calan = -1;
+}
+function cal(i){
+  if (!ses || calan === i) return;
+  if (osc){ osc.stop(ses.currentTime + 0.02); osc = null; }
+  osc = ses.createOscillator();
+  osc.type = "sine";
+  osc.frequency.value = NOTALAR[i].f;
+  osc.connect(gain);
+  osc.start();
+  gain.gain.setTargetAtTime(0.07, ses.currentTime, 0.02);
+  calan = i;
+}
+function eldenOku(){
+  if (canli && el){
+    const bilek = el[0];
+    const boyut = Math.hypot(el[5].x - el[17].x, el[5].y - el[17].y);
+    const x = 1 - bilek.x;
+    const cm = Math.max(6, Math.min(42, 40 - boyut * 95));
+    return {x, cm, var:true};
+  }
+  const t = performance.now() / 1000;
+  const x = (Math.sin(t * 0.55) + 1) / 2;
+  const cm = 22 + Math.sin(t * 1.7) * 12;
+  return {x, cm, var:true};
+}
+function ciz(){
+  const okunan = eldenOku();
+  const index = Math.max(0, Math.min(7, Math.floor(okunan.x * 8)));
+  const gecti = okunan.cm < esik;
+  if (gecti){
+    const kural = `${index}:${esik}:${Math.round(okunan.cm)}`;
+    if (kural !== sonKural){
+      sonKural = `${index}:${esik}`;
+      cal(index);
+    } else if (calan !== index) cal(index);
+  } else sustur();
+  [...tuslar.children].forEach((tus, i) => {
+    const benim = i === index;
+    tus.classList.toggle("aktif", benim && gecti);
+    const cubuk = tus.querySelector("i");
+    const cizgi = tus.querySelector(".esik");
+    const yazi = tus.querySelector("[data-cm]");
+    const oran = Math.max(0, Math.min(1, (42 - (benim ? okunan.cm : 42)) / 36));
+    cubuk.style.height = (benim ? oran * 100 : 0) + "%";
+    cizgi.style.bottom = ((42 - esik) / 36 * 100) + "%";
+    yazi.textContent = benim ? okunan.cm.toFixed(0) + " cm" : "—";
+  });
+  $("okuma").firstChild.textContent = `Mesafe ${okunan.cm.toFixed(0)} cm  ·  Eşik ${esik} cm  ·  ${NOTALAR[index].ad}`;
+  $("kural").textContent = gecti ? "Mesafe eşikten küçük. Nota çalıyor. Kural tabanlı, yapay zekâ yok." : "Mesafe eşikten büyük. Nota yok. Aynı mesafe her zaman aynı sonucu verir.";
+  requestAnimationFrame(ciz);
+}
+function yukle(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+async function kamerayiAc(){
+  await sesAc();
+  $("durum").textContent = "Kamera açılıyor";
+  try {
+    const akis = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:1280}, height:{ideal:720}}, audio:false});
+    video.srcObject = akis;
+    await video.play();
+    if (!window.Hands) await yukle("https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js");
+    eller = new Hands({locateFile:(d) => "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/" + d});
+    eller.setOptions({maxNumHands:1, modelComplexity:1, minDetectionConfidence:0.7, minTrackingConfidence:0.6});
+    eller.onResults((s) => { el = s.multiHandLandmarks && s.multiHandLandmarks[0] || null; });
+    canli = true;
+    $("durum").textContent = "Kamera açık · havadan";
+    $("durum").className = "rozet canli";
+    const dongu = async () => {
+      if (!canli) return;
+      if (!gonderiyor && video.readyState >= 2){
+        gonderiyor = true;
+        try { await eller.send({image:video}); }
+        finally { gonderiyor = false; }
+      }
+      requestAnimationFrame(dongu);
+    };
+    dongu();
+  } catch (hata) {
+    canli = false;
+    el = null;
+    $("durum").textContent = "Demo · kamera yok";
+    $("durum").className = "rozet uyari";
+  }
+}
+$("kameraBtn").onclick = () => kamerayiAc();
+$("demoBtn").onclick = () => {
+  canli = false; el = null;
+  if (video.srcObject){ video.srcObject.getTracks().forEach((t) => t.stop()); video.srcObject = null; }
+  $("durum").textContent = "Demo";
+  $("durum").className = "rozet";
+};
+$("esik").oninput = () => {
+  esik = Number($("esik").value);
+  $("esikYazi").textContent = esik + " cm";
+  sonKural = "";
+};
+tuslar.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  $("uyari").textContent = "Ekran dokunmatik değildir. Elini havada, sensörün önünde tut.";
+  sesAc();
+});
+$("yonergeBtn").onclick = () => $("yonerge").classList.remove("gizli");
+$("yonergeKapat").onclick = () => $("yonerge").classList.add("gizli");
+addEventListener("resize", olcek);
+addEventListener("pointerdown", () => sesAc(), {once:false});
+olcek();
+requestAnimationFrame(ciz);
+</script>
+</body>
+</html>

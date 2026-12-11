@@ -1,0 +1,14 @@
+ROBOT EL
+İnsandan makineye
+Dikey yazı: HAREKET SAYIYA DÖNÜŞÜR
+
+Hub bilgileri
+- Kamera elde 21 referans noktası bulur.
+- Fiziksel hareket sayılara dönüşür.
+- Sayılar robot elin eklemlerini çalıştırır.
+- Sayılar yeniden fiziksel harekete döner.
+- Gecikme kopyayı geri bırakır.
+- Mekanik sınır her açıyı kopyalamaz.
+- Ekranda fotoğraf değil, nokta haritası görünür.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.

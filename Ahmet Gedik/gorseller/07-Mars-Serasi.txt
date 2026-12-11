@@ -1,0 +1,14 @@
+MARS SERASI
+Karar insanda
+Dikey yazı: KARAR İNSANDA KALIR
+
+Hub bilgileri
+- Yapay zekâ bitkiyi tanır ve yanılabilir.
+- Tahmin bir olasılıktır, Marul %87 gibi.
+- Kamera yalnızca bitki modelini tarar.
+- Yüz görüntülenmez, görüntü kaydedilmez.
+- Su, ışık, alan ve süre sınırlıdır.
+- Sistem önerir ve belirsizliğini gösterir.
+- Son karar öğrencinindir.
+
+Bu metinler etkinliğin çevresindeki hub bilgileridir. Oynanış adımları panoda yoktur.
